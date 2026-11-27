@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "source_text": "使用我提供的 DEM 和研究区边界，生成研究区的坡度栅格，用于地形分析。",
+  "status": "ready_for_reasoning",
+  "targets": [
+    {
+      "id": "slope",
+      "description": {"value": "研究区的坡度栅格", "origin": "user", "evidence": "研究区的坡度栅格"},
+      "requirements": [{"attribute": "representation", "value": "栅格", "origin": "user", "evidence": "坡度栅格"}]
+    }
+  ],
+  "context": {
+    "purpose": {"value": "地形分析", "origin": "user", "evidence": "用于地形分析"},
+    "study_area": {"value": "用户提供的研究区边界，待资源解析", "origin": "interpretation", "evidence": "用户提及提供研究区边界，尚未绑定实际资源"},
+    "provided_resources": [
+      {"value": "DEM", "origin": "user", "evidence": "DEM"},
+      {"value": "研究区边界", "origin": "user", "evidence": "研究区边界"}
+    ]
+  },
+  "clarifications": []
+}

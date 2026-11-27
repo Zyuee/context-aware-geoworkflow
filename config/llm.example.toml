@@ -1,0 +1,6 @@
+# Copy to llm.local.toml and supply your API key.
+[llm]
+provider = "deepseek"
+base_url = "https://api.deepseek.com"
+model = "deepseek-flash"
+api_key = ""
