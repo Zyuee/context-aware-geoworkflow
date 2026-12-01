@@ -1,0 +1,41 @@
+schema_version: '0.2'
+id: slope
+source:
+  kind: user_goal
+  original_text: 'Prepare a slope raster for terrain analysis using my DEM and study-area
+    boundary.
+
+    '
+  parent_requirement_id: null
+  model:
+    id: null
+    input_role: null
+    parameters: {}
+semantics:
+  name: Terrain slope
+  concept_id: null
+  description: Terrain slope represented as a raster.
+  domain:
+  - Terrain analysis
+  purpose: Terrain analysis
+spatial_extent:
+  name: null
+  boundary_resource_id: null
+  description: The study area defined by the user-provided boundary, pending resource
+    resolution.
+temporal_extent:
+  start: null
+  end: null
+  description: null
+geographic_environment: null
+requirements: The output must be a raster.
+available_resources:
+  dataset_ids: []
+  model_ids: []
+additional_information:
+  constraints: []
+  preferences: []
+  unresolved:
+  - description: Resolve the user-provided DEM and boundary to accessible resource
+      records.
+    blocking: false

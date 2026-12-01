@@ -1,70 +1,86 @@
-"""Initial intent contract. Unknown requirements remain unspecified."""
+"""Data preparation requirement contract, shared by root and model-input needs."""
 from typing import Literal
-
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
 class Contract(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid")
 
+class ModelSource(Contract):
+    id: str | None = None
+    input_role: str | None = None
+    parameters: dict = Field(default_factory=dict)
 
-class Statement(Contract):
-    value: str = Field(min_length=1)
-    origin: Literal["user", "interpretation"]
-    evidence: str = Field(min_length=1)
-
-
-class Requirement(Statement):
-    attribute: str = Field(min_length=1)
-
-
-class TargetData(Contract):
-    id: str = Field(min_length=1)
-    description: Statement
-    requirements: list[Requirement] = Field(default_factory=list)
-
-
-class TaskContext(Contract):
-    purpose: Statement | None = None
-    study_area: Statement | None = None
-    time_scope: Statement | None = None
-    provided_resources: list[Statement] = Field(default_factory=list)
-    constraints: list[Statement] = Field(default_factory=list)
-
-
-class Clarification(Contract):
-    question: str = Field(min_length=1)
-    reason: str = Field(min_length=1)
-    blocking: bool
-
-
-class StructuredProblem(Contract):
-    schema_version: Literal["0.1"] = "0.1"
-    source_text: str = Field(min_length=1)
-    status: Literal["ready_for_reasoning", "needs_clarification"]
-    targets: list[TargetData] = Field(default_factory=list)
-    context: TaskContext = Field(default_factory=TaskContext)
-    clarifications: list[Clarification] = Field(default_factory=list)
+class RequirementSource(Contract):
+    kind: Literal["user_goal", "model_input"] = "user_goal"
+    original_text: str | None = None
+    parent_requirement_id: str | None = None
+    model: ModelSource = Field(default_factory=ModelSource)
 
     @model_validator(mode="after")
-    def check_consistency(self):
-        ids = [target.id for target in self.targets]
-        if len(ids) != len(set(ids)):
-            raise ValueError("Target IDs must be unique")
-        blocked = any(item.blocking for item in self.clarifications)
-        if self.status == "ready_for_reasoning" and (not self.targets or blocked):
-            raise ValueError("Ready problems require targets and no blocking questions")
-        if self.status == "needs_clarification" and not blocked:
-            raise ValueError("Clarification status requires a blocking question")
-        statements = []
-        for target in self.targets:
-            statements.extend([target.description, *target.requirements])
-        statements.extend(item for item in (
-            self.context.purpose, self.context.study_area, self.context.time_scope
-        ) if item is not None)
-        statements.extend(self.context.provided_resources)
-        statements.extend(self.context.constraints)
-        for item in statements:
-            if item.origin == "user" and item.evidence not in self.source_text:
-                raise ValueError("User statements must cite an exact source excerpt")
+    def check_model(self):
+        if self.kind == "model_input" and not all(
+            x and x.strip() for x in (self.parent_requirement_id, self.model.id, self.model.input_role)
+        ):
+            raise ValueError("Model input requires parent requirement, model ID and input role")
         return self
+
+class DataSemantics(Contract):
+    name: str | None = None
+    concept_id: str | None = None
+    description: str | None = None
+    domain: list[str] = Field(default_factory=list)
+    purpose: str | None = None
+
+class SpatialExtent(Contract):
+    name: str | None = None
+    boundary_resource_id: str | None = None
+    description: str | None = None
+
+class TemporalExtent(Contract):
+    start: str | None = None
+    end: str | None = None
+    description: str | None = None
+
+class AvailableResources(Contract):
+    dataset_ids: list[str] = Field(default_factory=list)
+    model_ids: list[str] = Field(default_factory=list)
+
+class UnresolvedItem(Contract):
+    description: str = Field(min_length=1)
+    blocking: bool
+
+class AdditionalInformation(Contract):
+    constraints: list[str] = Field(default_factory=list)
+    preferences: list[str] = Field(default_factory=list)
+    unresolved: list[UnresolvedItem] = Field(default_factory=list)
+
+class DataRequirement(Contract):
+    schema_version: Literal["0.2"] = "0.2"
+    id: str = Field(min_length=1, pattern=r"\S")
+    source: RequirementSource = Field(default_factory=RequirementSource)
+    semantics: DataSemantics = Field(default_factory=DataSemantics)
+    spatial_extent: SpatialExtent = Field(default_factory=SpatialExtent)
+    temporal_extent: TemporalExtent = Field(default_factory=TemporalExtent)
+    geographic_environment: str | None = None
+    requirements: str | None = None
+    available_resources: AvailableResources = Field(default_factory=AvailableResources)
+    additional_information: AdditionalInformation = Field(default_factory=AdditionalInformation)
+
+    @property
+    def ready_for_reasoning(self) -> bool:
+        """Structural readiness, not suitability or executability."""
+        return bool(self.semantics.description and self.semantics.description.strip()) and not any(
+            x.blocking for x in self.additional_information.unresolved)
+
+    @model_validator(mode="after")
+    def check_target(self):
+        if not (self.semantics.description and self.semantics.description.strip()) and not any(
+            x.blocking for x in self.additional_information.unresolved
+        ):
+            raise ValueError("An unspecified target requires a blocking unresolved item")
+        if self.source.parent_requirement_id == self.id:
+            raise ValueError("A requirement cannot be its own parent")
+        return self
+
+# Import compatibility only: old v0.1 payloads are intentionally rejected.
+StructuredProblem = DataRequirement

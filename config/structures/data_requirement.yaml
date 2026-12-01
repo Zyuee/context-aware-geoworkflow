@@ -1,0 +1,83 @@
+# 待制备数据需求结构草稿。初始需求与模型输入产生的子需求共用此结构。
+# 英文字段与内容用于原型；中文注释用于研发讨论。
+# null 或空列表表示尚未填写，不代表要求已满足。
+schema_version: "0.2"
+
+# 当前数据需求的唯一标识。
+id: "requirement_001"
+
+# 需求来源及其关联信息，无需复制模型的完整说明。
+source:
+  # user_goal：用户目标；model_input：模型输入需求。
+  kind: "user_goal"
+  # 用户原文；模型输入子需求可留空。
+  original_text: null
+  # 父需求标识；初始需求留空。
+  parent_requirement_id: null
+  # 来源为模型输入时填写，通过 id 关联模型资源记录。
+  model:
+    id: null
+    # 当前需求对应的模型输入角色或输入标识。
+    input_role: null
+    # 已明确且与该输入需求有关的模型参数，不填入未经确认的默认值。
+    parameters: {}
+
+# 数据语义及其应用含义。
+semantics:
+  # 数据名称。
+  name: null
+  # 关联知识库的数据概念标识；未对齐时留空。
+  concept_id: null
+  # 所需数据表达的现象、变量或对象，以及必要的表征含义。
+  description: null
+  # 应用领域，可填写多个英文领域名称。
+  domain: []
+  # 数据在当前任务中的具体用途。
+  purpose: null
+
+# 所需数据的空间覆盖范围。
+spatial_extent:
+  name: null
+  # 关联资源目录中的研究区边界；不是对待制备数据的绑定。
+  boundary_resource_id: null
+  # 边界未提供时可先填写文字描述。
+  description: null
+
+# 所需数据对应的时期；日期建议使用带引号的 ISO 8601 字符串。
+temporal_extent:
+  start: null
+  end: null
+  # 可描述多年平均、与观测同期等时间含义。
+  description: null
+
+# 与需求或候选适用性有关的研究区地理环境特征。
+# 用自然语言描述，不预设固定环境指标；仅记录有依据的信息。
+geographic_environment: null
+
+# 已明确的数据属性要求，使用自然语言，可使用 YAML 的 | 写多行文本。
+# 不穷举属性与操作符；后续由 AI 理解并细化，明确条件仍需验证。
+# 例如单位、分辨率、数据组织形式等；未明确时保持 null。
+requirements: null
+
+# 当前已提供或明确可用的资源线索，使用关联资源文件中的标识。
+# 不表示已选定资源、已通过适用性检查，或只能使用这些资源。
+available_resources:
+  dataset_ids: []
+  model_ids: []
+
+# 特殊条件及待明确事项；以下各列表没有默认限制或偏好。
+additional_information:
+  # 必须遵守的特殊限制，列表元素为自然语言字符串。
+  # 例如用户强制指定某类算法。
+  constraints: []
+  # 可行方案之间的选择偏好，列表元素为自然语言字符串。
+  # 例如计算速度优先；不同于必须满足的条件。
+  preferences: []
+  # 已识别但尚待明确的事项，不必为所有空字段生成问题。
+  # 每项采用以下结构：
+  # - description: "The study area has not been specified."
+  #   blocking: true
+  # blocking 表示是否阻止当前需求继续求解。
+  unresolved:
+    - description: "The target data and task conditions have not been specified."
+      blocking: true
