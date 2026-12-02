@@ -1,6 +1,35 @@
 # 地理空间工作流构建原型
 
-当前按模块逐步开发，首先实现自然语言问题结构化的契约与服务边界。尚未接入真实大模型，不包含规则模拟的意图理解。推理与执行模块暂仅定义边界。
+当前已实现本地建模工作台，可管理任务、上传和显示矢量、选择研究区，并通过 DeepSeek 生成结构化数据需求。工作流推理与执行模块暂仅定义接口。
+
+## 启动和停止本地工作台
+
+打开 Docker Desktop，然后在项目根目录打开 PowerShell。首次运行 Web 工作台时安装依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+如果是新的开发环境，先按 [Docker 使用说明](docker/README.md) 创建 `docker/.env` 并设置数据库密码。随后依次启动数据库和 Web 服务：
+
+```powershell
+docker compose --env-file docker/.env -f docker/compose.yaml up -d --wait
+.\.venv\Scripts\python.exe -m uvicorn geoworkflow.web:app --host 127.0.0.1 --port 8000
+```
+
+保持启动 Web 服务的终端打开，在浏览器访问 [建模工作台](http://127.0.0.1:8000/) 或 [API 文档](http://127.0.0.1:8000/docs)。FastAPI 同时提供构建后的 Vue 页面和后端接口。修改前端源码后，重新运行构建命令即可更新页面。
+
+**停止后端**时，在运行 Uvicorn 的终端按 `Ctrl+C`。如果也要停止数据库，在项目根目录运行：
+
+```powershell
+docker compose --env-file docker/.env -f docker/compose.yaml stop
+```
+
+如果当前目录已经是 `docker/`，直接运行 `docker compose stop`。Compose 会读取当前目录中的 `compose.yaml` 和 `.env`。
+
+数据库数据保存在持久化卷中。页面功能和空间查询接口见 [工作台说明](frontend/README.md)。
 
 ## 目录
 
@@ -11,8 +40,9 @@ geoworkflow/
   reasoning/    工作流推理接口，算法待讨论
   execution/    提交执行接口，通过外部 QGIS 环境执行
   resources/    数据、模型和知识访问预留位置
-  storage/      PostgreSQL/PostGIS 持久化预留位置
-frontend/       前端预留位置
+  storage/      PostgreSQL/PostGIS 资源管理和空间查询
+frontend/       本地工作台页面和地图
+docker/         本地数据库 Compose 配置
 examples/intent/ 手写问题样例与自然语言输入
 tests/          契约和意图服务的离线测试
 diagnostics/    本机 QGIS 检查材料

@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .env
 outputs/
+node_modules/
 *.pyc
 config/*.local.toml
 .env.*
