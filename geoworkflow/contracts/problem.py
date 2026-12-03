@@ -48,6 +48,7 @@ class AvailableResources(Contract):
 class UnresolvedItem(Contract):
     description: str = Field(min_length=1)
     blocking: bool
+    field: Literal['target_data', 'study_area'] | None = None
 
 class AdditionalInformation(Contract):
     constraints: list[str] = Field(default_factory=list)

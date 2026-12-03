@@ -1,5 +1,6 @@
 """Local workbench API and static frontend."""
 import json
+import os
 from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
@@ -7,8 +8,9 @@ from uuid import UUID, uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import psycopg
+import yaml
 from dotenv import dotenv_values
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
@@ -18,11 +20,18 @@ from pydantic import BaseModel, Field
 from geoworkflow.contracts.problem import DataRequirement
 from geoworkflow.intent import IntentService
 from geoworkflow.intent.llm import DeepSeekGenerator, LLMConfig, LLMError
+from geoworkflow.intent.revision import revise_requirement
 from geoworkflow.storage.boundary import read_vector
+from geoworkflow.storage.knowledge_preview import find_algorithm_uses, load_graph
+from geoworkflow.storage.knowledge_repository import connect_knowledge, read_catalog, synchronize_catalog
 from geoworkflow.storage.resource_repository import InvalidBoundary, ResourceRepository
 from geoworkflow.storage.spatial_schema import migrate
 
 ROOT = Path(__file__).resolve().parents[1]
+KNOWLEDGE_FILES = (
+    ROOT / 'examples' / 'reasoning' / 'river-network' / 'knowledge.yaml',
+    ROOT / 'config' / 'structures' / 'terrain_knowledge.yaml',
+)
 UPLOAD_DIR = ROOT / 'outputs' / 'web-uploads'
 MAX_UPLOAD = 32 * 1024 * 1024
 
@@ -54,12 +63,19 @@ def connect():
     )
 
 
+def knowledge_uses_age():
+    return os.environ.get('GEOWORKFLOW_KNOWLEDGE_BACKEND') == 'age'
+
+
 @asynccontextmanager
 async def lifespan(_app):
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(hashtext('geoworkflow.workbench.schema'))")
         db.execute(DDL)
         migrate(db)
+    if knowledge_uses_age():
+        with connect_knowledge(ROOT / 'docker' / '.env') as db:
+            synchronize_catalog(db, load_graph(*KNOWLEDGE_FILES))
     yield
 
 
@@ -84,6 +100,20 @@ class UnderstandInput(BaseModel):
     boundary_id: UUID | None
 
 
+class DraftReference(BaseModel):
+    base_version: int = Field(ge=1)
+
+
+class ClarificationInput(DraftReference):
+    message: str = Field(min_length=1, max_length=6000)
+
+
+class StudyAreaInput(BaseModel):
+    boundary_id: UUID
+    name: str | None = Field(default=None, max_length=160)
+    base_version: int | None = Field(default=None, ge=1)
+
+
 def task_row(db, task_id, lock=False):
     sql = 'SELECT * FROM workbench.task WHERE id = %s'
     row = db.execute(sql + (' FOR UPDATE' if lock else ''), (task_id,)).fetchone()
@@ -98,8 +128,42 @@ def latest(db, task_id):
 
 
 def store_requirement(db, task_id, version, document):
-    db.execute('INSERT INTO workbench.requirement VALUES (%s, %s, %s)',
+    db.execute('INSERT INTO workbench.requirement (task_id, version, document) VALUES (%s, %s, %s)',
                (task_id, version, Jsonb(document.model_dump(mode='json'))))
+
+
+def validate_version(current, expected):
+    if (current['version'] if current else None) != expected:
+        raise HTTPException(409, 'The requirement changed. Reload the task and try again.')
+
+
+def draft_state(task, current):
+    if current is None:
+        return {'stage': 'initializing', 'missing_fields': [], 'can_confirm': False}
+    document = DataRequirement.model_validate(current['document'])
+    missing = []
+    if not (document.semantics.description or '').strip() or any(
+        item.blocking and item.field == 'target_data' for item in document.additional_information.unresolved
+    ):
+        missing.append('target_data')
+    if not task['active_boundary_id'] or document.spatial_extent.boundary_resource_id != str(task['active_boundary_id']):
+        missing.append('study_area')
+    confirmed = task['confirmed_version'] == current['version']
+    return {
+        'stage': 'awaiting_reasoning' if confirmed else 'initializing',
+        'missing_fields': missing,
+        'can_confirm': not confirmed and not missing and document.ready_for_reasoning,
+    }
+
+
+def apply_area_to_draft(document, area_id, name):
+    resource_id = str(area_id) if area_id else None
+    if document.spatial_extent.boundary_resource_id and document.spatial_extent.boundary_resource_id != resource_id:
+        document.spatial_extent.description = None
+        document.geographic_environment = None
+    document.spatial_extent.boundary_resource_id = resource_id
+    if resource_id:
+        document.spatial_extent.name = name
 
 
 @app.post('/api/tasks', status_code=201)
@@ -123,8 +187,12 @@ def list_tasks():
 @app.get('/api/tasks/{task_id}')
 def get_task(task_id: UUID):
     with connect() as db:
-        return {**task_row(db, task_id), 'resources': ResourceRepository(db).list_for_task(task_id),
-                'requirement': latest(db, task_id), 'workflow': None, 'code': None, 'run': None}
+        task = task_row(db, task_id)
+        current = latest(db, task_id)
+        clarifications = db.execute('''SELECT message, requirement_version FROM workbench.clarification
+                                        WHERE task_id = %s ORDER BY id''', (task_id,)).fetchall()
+        return {**task, **draft_state(task, current), 'resources': ResourceRepository(db).list_for_task(task_id),
+                'requirement': current, 'clarifications': clarifications, 'workflow': None, 'code': None, 'run': None}
 
 
 @app.patch('/api/tasks/{task_id}')
@@ -143,8 +211,10 @@ def rename_task(task_id: UUID, payload: TaskRename):
 @app.get('/api/tasks/{task_id}/resources/candidates')
 def find_candidates(task_id: UUID, boundary_id: UUID | None = None):
     with connect() as db:
-        task_row(db, task_id)
-        result = ResourceRepository(db).find_candidates(task_id, boundary_id)
+        task = task_row(db, task_id)
+        selected = boundary_id or task['active_boundary_id']
+        result = (ResourceRepository(db).find_candidates(task_id, selected) if selected else
+                  {'boundary_id': None, 'candidates': []})
     if result is None:
         raise HTTPException(404, 'Study area not found in this task')
     return result
@@ -155,20 +225,22 @@ def save_boundary(task_id: UUID, geometry: dict):
     try:
         with connect() as db:
             task_row(db, task_id, lock=True)
-            return ResourceRepository(db).add_boundary(task_id, 'Drawn study area', geometry)
+            return ResourceRepository(db).add_boundary(task_id, 'Study area', geometry)
     except InvalidBoundary as exc:
         raise HTTPException(422, str(exc)) from None
 
 
 @app.post('/api/tasks/{task_id}/resources', status_code=201)
-def upload(task_id: UUID, file: UploadFile = File(...), boundary: bool = False):
-    name = (file.filename or 'upload').replace('\\', '/').rsplit('/', 1)[-1]
+def upload(task_id: UUID, file: UploadFile = File(...), boundary: bool = False,
+           display_name: str | None = Form(default=None, max_length=160)):
+    original_filename = (file.filename or 'upload').replace('\\', '/').rsplit('/', 1)[-1]
+    name = ' '.join((display_name or '').split()) or Path(original_filename).stem or 'Upload'
     content = file.file.read(MAX_UPLOAD + 1)
     if not content or len(content) > MAX_UPLOAD:
         raise HTTPException(422, 'Upload a non-empty file of at most 32 MiB')
     try:
-        is_vector = name.lower().endswith(('.geojson', '.json', '.zip'))
-        geometry = read_vector(name, content, boundary=boundary) if boundary or is_vector else None
+        is_vector = original_filename.lower().endswith(('.geojson', '.json', '.zip'))
+        geometry = read_vector(original_filename, content, boundary=boundary) if boundary or is_vector else None
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
     resource_id = uuid4()
@@ -183,8 +255,8 @@ def upload(task_id: UUID, file: UploadFile = File(...), boundary: bool = False):
                 output.write(content)
             repository = ResourceRepository(db)
             if boundary:
-                return repository.add_boundary(task_id, name, geometry, path.name)
-            return repository.add_dataset(task_id, resource_id, name, path.name, geometry)
+                return repository.add_boundary(task_id, name, geometry, path.name, original_filename)
+            return repository.add_dataset(task_id, resource_id, name, path.name, geometry, original_filename)
     except Exception as exc:
         if created:
             path.unlink(missing_ok=True)
@@ -196,31 +268,89 @@ def upload(task_id: UUID, file: UploadFile = File(...), boundary: bool = False):
 @app.post('/api/tasks/{task_id}/understand')
 def understand(task_id: UUID, selection: UnderstandInput | None = None):
     with connect() as db:
-        question = task_row(db, task_id)['question']
+        task = task_row(db, task_id)
         before = latest(db, task_id)
-        repository = ResourceRepository(db)
-        inputs = repository.list_for_task(task_id)
-        area = None
-        if selection is None or selection.boundary_id is not None:
-            area = repository.study_area(task_id, selection.boundary_id if selection else None)
-            if selection is not None and area is None:
-                raise HTTPException(404, 'Study area not found in this task')
+        if before:
+            raise HTTPException(409, 'A draft exists. Use clarifications to update it.')
+        if selection is not None and selection.boundary_id != task['active_boundary_id']:
+            raise HTTPException(409, 'Apply the selected study area first')
     try:
         config = LLMConfig.load(ROOT / 'config' / 'llm.local.toml')
         document = IntentService(DeepSeekGenerator(config)).understand(
-            question, selected_study_area=area['name'] if area else None)
+            task['question'], selected_study_area=task['active_boundary_name'])
     except (OSError, ValueError, LLMError):
         raise HTTPException(502, 'Intent extraction failed. Check the local LLM configuration and try again.') from None
     with connect() as db:
-        task_row(db, task_id, lock=True)
-        if latest(db, task_id) != before or ResourceRepository(db).list_for_task(task_id) != inputs:
+        current_task = task_row(db, task_id, lock=True)
+        if latest(db, task_id) is not None or any(current_task[k] != task[k] for k in ('active_boundary_id', 'active_boundary_name')):
             raise HTTPException(409, 'Task changed during extraction. Reload and try again.')
-        document.spatial_extent.boundary_resource_id = str(area['id']) if area else None
-        if area:
-            document.spatial_extent.name = area['name']
-        document.available_resources.dataset_ids = [str(row['id']) for row in inputs if row['kind'] == 'dataset']
+        apply_area_to_draft(document, task['active_boundary_id'], task['active_boundary_name'])
+        document.available_resources.dataset_ids = []
         document.available_resources.model_ids = []
-        store_requirement(db, task_id, before['version'] + 1 if before else 1, document)
+        store_requirement(db, task_id, 1, document)
+    return get_task(task_id)
+
+
+@app.put('/api/tasks/{task_id}/study-area')
+def apply_study_area(task_id: UUID, payload: StudyAreaInput):
+    with connect() as db:
+        task = task_row(db, task_id, lock=True)
+        current = latest(db, task_id)
+        validate_version(current, payload.base_version)
+        area = ResourceRepository(db).study_area(task_id, payload.boundary_id)
+        if area is None:
+            raise HTTPException(404, 'Study area not found in this task')
+        name = ' '.join((payload.name or '').split()) or area['name']
+        if (task['active_boundary_id'], task['active_boundary_name']) != (area['id'], name):
+            db.execute('''UPDATE workbench.task SET active_boundary_id = %s, active_boundary_name = %s
+                          WHERE id = %s''', (area['id'], name, task_id))
+            if current:
+                document = DataRequirement.model_validate(current['document'])
+                apply_area_to_draft(document, area['id'], name)
+                store_requirement(db, task_id, current['version'] + 1, document)
+    return get_task(task_id)
+
+
+@app.post('/api/tasks/{task_id}/clarifications')
+def clarify(task_id: UUID, payload: ClarificationInput):
+    message = payload.message.strip()
+    if not message:
+        raise HTTPException(422, 'Enter a clarification')
+    with connect() as db:
+        task_row(db, task_id)
+        current = latest(db, task_id)
+        validate_version(current, payload.base_version)
+    draft = DataRequirement.model_validate(current['document'])
+    try:
+        config = LLMConfig.load(ROOT / 'config' / 'llm.local.toml')
+        updated = revise_requirement(DeepSeekGenerator(config), draft, message)
+    except (OSError, ValueError, LLMError):
+        raise HTTPException(502, 'Could not apply the clarification. Try again or edit the draft directly.') from None
+    with connect() as db:
+        task_row(db, task_id, lock=True)
+        validate_version(latest(db, task_id), payload.base_version)
+        version = payload.base_version
+        if updated != draft:
+            version += 1
+            store_requirement(db, task_id, version, updated)
+        db.execute('''INSERT INTO workbench.clarification (task_id, message, requirement_version)
+                      VALUES (%s, %s, %s)''', (task_id, message, version))
+    return get_task(task_id)
+
+
+@app.post('/api/tasks/{task_id}/confirm')
+def confirm_requirement(task_id: UUID, payload: DraftReference):
+    with connect() as db:
+        task = task_row(db, task_id, lock=True)
+        current = latest(db, task_id)
+        validate_version(current, payload.base_version)
+        state = draft_state(task, current)
+        if not state['can_confirm'] and state['stage'] != 'awaiting_reasoning':
+            raise HTTPException(422, 'Complete the target data and study area and resolve blocking questions')
+        db.execute('''UPDATE workbench.requirement SET confirmed_at = COALESCE(confirmed_at, now())
+                      WHERE task_id = %s AND version = %s''', (task_id, payload.base_version))
+        db.execute('UPDATE workbench.task SET confirmed_version = %s WHERE id = %s',
+                   (payload.base_version, task_id))
     return get_task(task_id)
 
 
@@ -235,8 +365,11 @@ def save_edit(task_id: UUID, edit: RequirementEdit):
             raise HTTPException(422, 'Keep the original question and user_goal source')
         saved = DataRequirement.model_validate(previous['document'])
         edit.document.spatial_extent.boundary_resource_id = saved.spatial_extent.boundary_resource_id
+        if saved.spatial_extent.boundary_resource_id:
+            edit.document.spatial_extent.name = saved.spatial_extent.name
         edit.document.available_resources = saved.available_resources
-        store_requirement(db, task_id, edit.base_version + 1, edit.document)
+        if edit.document != saved:
+            store_requirement(db, task_id, edit.base_version + 1, edit.document)
     return get_task(task_id)
 
 
@@ -259,7 +392,7 @@ def export_requirement(task_id: UUID, version: int):
         if area:
             archive.writestr('boundary.geojson', json.dumps({
                 'type': 'Feature', 'id': str(area['id']), 'geometry': area['geometry'],
-                'properties': {'name': area['name']},
+                'properties': {'name': doc.spatial_extent.name or area['name']},
             }, ensure_ascii=False, indent=2) + '\n')
     return Response(buffer.getvalue(), media_type='application/zip', headers={
         'Content-Disposition': f'attachment; filename="requirement-v{version}.zip"',
@@ -267,6 +400,34 @@ def export_requirement(task_id: UUID, version: int):
 
 
 FRONTEND_DIST = ROOT / 'frontend' / 'dist'
+
+
+@app.get('/api/knowledge/graph')
+def knowledge_graph():
+    try:
+        if knowledge_uses_age():
+            with connect_knowledge(ROOT / 'docker' / '.env') as db:
+                return {**read_catalog(db), 'backend': 'age'}
+        return {**load_graph(*KNOWLEDGE_FILES), 'backend': 'yaml'}
+    except psycopg.Error as error:
+        raise HTTPException(503, 'The AGE knowledge database is unavailable') from error
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
+        raise HTTPException(500, 'The local knowledge sample could not be loaded') from None
+
+
+@app.get('/api/knowledge/algorithm-uses')
+def knowledge_algorithm_uses(algorithm_id: str | None = None, output_concept_id: str | None = None):
+    catalog = knowledge_graph()
+    results = find_algorithm_uses(catalog, algorithm_id, output_concept_id)
+    references = set()
+    for use in results:
+        records = [use, use['algorithm'], *use.get('applicability', ())]
+        records.extend(rule for item in use['input_conditions'] for rule in item['conditions'])
+        for record in records:
+            value = record.get('evidence', [])
+            references.update([value] if isinstance(value, str) else value)
+    return {'backend': catalog['backend'], 'results': results,
+            'evidence': {key: catalog['evidence'][key] for key in sorted(references)}}
 
 
 @app.get('/', include_in_schema=False)

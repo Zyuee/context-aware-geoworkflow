@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 
-const props = defineProps({requirement: Object, areaName: String, resources: Array, busy: Boolean});
+const props = defineProps({requirement: Object, areaName: String, resources: Array, busy: Boolean, initiallyOpen: Boolean});
 const emit = defineEmits(['save']);
 const document = props.requirement.document;
 const {semantics, spatial_extent: area, temporal_extent: time} = document;
@@ -20,7 +20,7 @@ const fields = computed(() => {
     ['Data requirements', document.requirements],
     ['Constraints', constraints.join('\n')],
     ['Preferences', preferences.join('\n')],
-    ['Linked datasets', document.available_resources.dataset_ids.map(id => names.get(id) || id).join('\n')],
+    ['Provided resource references', document.available_resources.dataset_ids.map(id => names.get(id) || id).join('\n')],
   ].filter(([,value]) => value);
 });
 const edit = ref({
@@ -47,7 +47,7 @@ function saveRaw() {
 }
 </script>
 <template>
-  <details class="surface result-card">
+  <details class="surface result-card" :open="initiallyOpen">
     <summary class="result-head">
       <span class="result-chevron" aria-hidden="true"></span>
       <span class="result-title">{{ title }}</span>

@@ -1,0 +1,12 @@
+{
+  "type": "Feature",
+  "id": "example-study-area",
+  "properties": {
+    "name": "Example study area",
+    "description": "Synthetic boundary for the offline river-network reasoning example."
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[[119.75, 30.49], [119.78, 30.49], [119.78, 30.52], [119.75, 30.52], [119.75, 30.49]]]
+  }
+}

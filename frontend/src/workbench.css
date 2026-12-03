@@ -12,7 +12,9 @@ h3 { font-size:.9rem; }
 .topbar { height:var(--header); background:#12313a; color:#eff8f7; display:flex; align-items:center; justify-content:space-between; padding:0 1.35rem; }
 .brand { display:flex; align-items:center; gap:.55rem; font-weight:700; font-size:1.15rem; }
 .mark { color:#70ddbc; font-size:1.35rem; }
-.topbar-caption { font-size:.9rem; color:#bcd1d5; }
+.topbar-nav { display:flex; gap:.3rem; }
+.topbar-nav a { color:#e5efef; padding:.35rem .5rem; border-radius:5px; text-decoration:none; font-size:.9rem; }
+.topbar-nav a:hover,.topbar-nav a[aria-current=page] { background:#2a4e55; }
 .workbench { display:grid; grid-template-columns:minmax(165px,200px) minmax(350px,1.3fr) minmax(330px,1fr); align-items:stretch; background:white; }
 .workbench.collapsed { grid-template-columns:52px minmax(350px,1.3fr) minmax(330px,1fr); }
 .task-rail { min-width:0; display:flex; flex-direction:column; background:#f2f6f6; border-right:1px solid var(--line); }
@@ -35,6 +37,10 @@ h3 { font-size:.9rem; }
 .modelling-content { display:flex; flex-direction:column; gap:.8rem; padding:1rem; }
 .surface { background:#fff; border:1px solid var(--line); border-radius:10px; }
 .question-card { padding:1rem; }
+.draft-status { display:grid; gap:.65rem; padding:.85rem 1rem; }
+.draft-status > .button { justify-self:start; }
+.draft-issues { margin:0; padding:.55rem .6rem .55rem 1.8rem; background:#fff6e9; border-radius:6px; }
+.area-preview { padding:.6rem; border:1px solid #eed9b6; border-radius:6px; background:#fff6e9; }
 .task-heading { display:flex; align-items:center; justify-content:space-between; gap:.55rem; }
 .task-heading h2 { min-width:0; overflow-wrap:anywhere; }
 .task-heading button { flex-shrink:0; }
@@ -80,8 +86,9 @@ summary { cursor:pointer; color:var(--teal); font-weight:600; }
 .draw-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; padding:.5rem .7rem; font-size:.85rem; background:#fff6e9; }
 .map-details { padding:.7rem .85rem .9rem; border-top:1px solid var(--line); }
 .map-details h2 { margin:.8rem 0 .25rem; }
+.map-details .task-heading h2 { margin:0; }
 .map-details h3 { margin:.55rem 0 .25rem; }
-.resource-list li { display:flex; align-items:center; gap:.4rem; }
+.resource-list li { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
 .chip { padding:.08rem .4rem; border:1px solid #c5dbd6; border-radius:10px; background:#edf6f3; color:#28554d; font-size:.78rem; flex-shrink:0; }
 .map-jump { display:none; font-size:.88rem; }
 .area-link { margin-left:auto; }
@@ -102,5 +109,5 @@ summary { cursor:pointer; color:var(--teal); font-weight:600; }
   .map-jump { display:inline; }
   .gis { border-left:0; border-top:1px solid var(--line); }
   .map-canvas { height:310px; }
-  .topbar-caption { display:none; }
+  .topbar { padding-inline:.65rem; }
 }

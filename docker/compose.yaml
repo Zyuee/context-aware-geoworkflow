@@ -26,5 +26,25 @@ services:
       retries: 12
       start_period: 20s
 
+  knowledge:
+    profiles: [knowledge]
+    image: apache/age:release_PG17_1.7.0
+    environment:
+      POSTGRES_DB: ${AGE_POSTGRES_DB:-geoworkflow_knowledge}
+      POSTGRES_USER: ${POSTGRES_USER:-geoworkflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
+    ports:
+      - "127.0.0.1:${AGE_POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - knowledge_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    command: [postgres, -c, shared_buffers=32MB, -c, max_connections=12]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
 volumes:
   postgres_data:
+  knowledge_data:

@@ -1,0 +1,156 @@
+schema_version: '0.1'
+status: draft_for_review
+scope: Document-based modelling knowledge for the offline river-network example.
+
+sources:
+  grass85_stream_extract:
+    title: GRASS 8.5 manual for r.stream.extract
+    url: https://grass.osgeo.org/grass85/manuals/r.stream.extract.html
+    version: '8.5'
+
+evidence:
+  elevation_input: {source: grass85_stream_extract, section: Parameters, item: elevation}
+  accumulation_input: {source: grass85_stream_extract, section: Parameters, item: accumulation}
+  depression_input: {source: grass85_stream_extract, section: Notes, item: real depressions}
+  vector_output: {source: grass85_stream_extract, section: Notes, item: Vector output}
+  threshold_parameter: {source: grass85_stream_extract, section: Parameters, item: threshold}
+  threshold_behavior: {source: grass85_stream_extract, section: Stream extraction}
+  d8cut_parameter: {source: grass85_stream_extract, section: Parameters, item: d8cut}
+  accumulation_provenance: {source: grass85_stream_extract, section: Stream extraction, item: supplied accumulation}
+  elevation_gaps: {source: grass85_stream_extract, section: Notes, item: elevation NoData}
+  catchment_extent: {source: grass85_stream_extract, section: Defining a region of interest}
+
+data_concepts:
+  terrain_elevation:
+    definition: Ground surface elevation sampled on a grid.
+    representation: raster
+  flow_accumulation:
+    definition: A measure of the upstream contribution to each grid cell.
+    representation: raster
+    distinguish_by: [accumulation_measure, unit, source_elevation, grid_alignment]
+  real_depressions:
+    definition: A raster identifying depressions where surface flow terminates.
+    representation: raster
+  river_network_lines:
+    definition: A network of channel segments represented by line geometries.
+    representation: vector
+    geometry: line
+    distinguish_by: [derivation_or_observation, channel_detail, spatial_extent]
+
+model_tools:
+  grass_8_5_stream_extract:
+    name: Stream network extraction
+    provider: GRASS GIS
+    documented_command: r.stream.extract
+    documented_version: '8.5'
+    algorithm_uses:
+      - algorithm_id: mfd
+        stage: flow_accumulation
+        role: internal
+        mode: internal_accumulation
+        implementation: Holmgren FD8
+        default: true
+        when: {accumulation: omitted}
+        output_ports: [stream_vector]
+        evidence: threshold_behavior
+      - algorithm_id: d8
+        stage: flow_accumulation
+        role: internal
+        mode: internal_accumulation
+        when: {accumulation: omitted, d8cut: configured, cell_accumulation: above_d8cut}
+        output_ports: [stream_vector]
+        evidence: d8cut_parameter
+    qgis_processing:
+      status: not_registered_locally
+      version: '4.0.3'
+      algorithm_id: null
+      parameter_mapping: null
+    execution_entries:
+      - {environment: grass, command: r.stream.extract, documented_version: '8.5', status: documented}
+    inputs:
+      elevation: {concept: terrain_elevation, required: true, evidence: elevation_input}
+      accumulation: {concept: flow_accumulation, required: false, evidence: accumulation_input}
+      depression: {concept: real_depressions, required: false, evidence: depression_input}
+    outputs:
+      stream_vector:
+        concept: river_network_lines
+        class: terrain_derived_channel_network
+        selection: request explicitly for the line-network target
+        note: Use the stream line features of the vector output; the output also describes nodes.
+        evidence: vector_output
+    parameters:
+      d8cut:
+        type: number
+        effect: Enables single-flow routing above the specified accumulation when accumulation is calculated internally.
+        evidence: d8cut_parameter
+      threshold:
+        required: true
+        type: number
+        constraint: {exclusive_minimum: 0}
+        binding: task_specific
+        effect: Controls the level of channel detail; interpret against the accumulation measure used.
+        evidence: [threshold_parameter, threshold_behavior]
+    modes:
+      internal_accumulation:
+        external_inputs: [elevation]
+        optional_inputs: [depression]
+        omit: [accumulation]
+        accumulation_measure: contributing_cell_count
+        evidence: threshold_behavior
+      supplied_accumulation:
+        external_inputs: [elevation, accumulation]
+        optional_inputs: [depression]
+        evidence: accumulation_provenance
+
+conditions:
+  - id: external_accumulation_dem_identity
+    subjects: [grass_8_5_stream_extract, grass_8_5_stream_extract.elevation, grass_8_5_stream_extract.accumulation]
+    kind: input_compatibility
+    when: supplied_accumulation
+    check: The accumulation must have been calculated using the same elevation map supplied to extraction.
+    on_unknown: Verify the source DEM before selecting this mode.
+    evidence: accumulation_provenance
+  - id: accumulation_measure_check
+    subjects: [flow_accumulation, grass_8_5_stream_extract, grass_8_5_stream_extract.accumulation]
+    kind: parameter_interpretation
+    when: supplied_accumulation
+    check: Identify what the accumulation values measure before interpreting the threshold.
+    on_unknown: Verify the measure, units and any weighting before choosing a threshold.
+    evidence: accumulation_provenance
+  - id: external_accumulation_region
+    subjects: [grass_8_5_stream_extract, grass_8_5_stream_extract.accumulation]
+    kind: processing_guidance
+    when: supplied_accumulation
+    check: Align the computational region to the supplied accumulation raster and check its NoData against elevation.
+    evidence: accumulation_provenance
+  - id: external_accumulation_with_depressions
+    subjects: [grass_8_5_stream_extract, grass_8_5_stream_extract.accumulation, grass_8_5_stream_extract.depression]
+    kind: input_compatibility
+    when: supplied_accumulation_with_depression
+    check: The supplied accumulation must respect the drainage restrictions encoded by the depression raster.
+    evidence: depression_input
+  - id: elevation_valid_coverage
+    subjects: [grass_8_5_stream_extract, grass_8_5_stream_extract.elevation]
+    kind: processing_guidance
+    when: elevation_has_gaps_within_area_of_interest
+    check: Resolve gaps before treating DEM coverage as sufficient for extraction.
+    evidence: elevation_gaps
+  - id: catchment_computation_extent
+    subjects: [grass_8_5_stream_extract, grass_8_5_stream_extract.elevation]
+    kind: processing_guidance
+    when: extraction_is_restricted_to_a_catchment
+    context_dimensions: [catchment_outlet, upstream_catchment_boundary, dem_grid_resolution]
+    affects: input_spatial_extent
+    check: Include the entire area upstream of the outlet and a margin of at least one cell.
+    evidence: catchment_extent
+
+agent_use:
+  candidate_discovery:
+    - Match the target river-network concept against tool outputs and available datasets independently.
+    - Describe this tool's output as terrain-derived; compare that interpretation with the task's target.
+  requirement_characterization:
+    - Form an elevation sub-requirement for either mode. Determine the computation extent from the task and applicable conditions.
+    - Form an accumulation sub-requirement only when the supplied mode is considered. Carry the DEM identity and alignment checks into that sub-requirement.
+  plan_validation:
+    - Treat an undocumented threshold value, unknown accumulation provenance or unverified execution binding as an open issue.
+    - Register the model-derived candidate only with explicit input bindings and parameter evidence. Store estimated output properties separately from execution results.

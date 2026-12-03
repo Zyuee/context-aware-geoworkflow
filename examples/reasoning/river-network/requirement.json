@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.2",
+  "id": "river-network-example",
+  "source": {
+    "kind": "user_goal",
+    "original_text": "Produce a river network as vector lines for the example study area."
+  },
+  "semantics": {
+    "name": "River network",
+    "concept_id": "river_network_lines",
+    "description": "The spatial network of river and stream channels in the study area.",
+    "domain": ["Hydrology"]
+  },
+  "spatial_extent": {
+    "name": "Example study area",
+    "boundary_resource_id": "example-study-area"
+  },
+  "requirements": "Represent the river and stream network within the study area as vector line features."
+}

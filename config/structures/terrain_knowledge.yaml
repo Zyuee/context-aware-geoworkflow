@@ -1,0 +1,1045 @@
+schema_version: '0.1'
+status: draft_for_review
+scope: QGIS 4.4 Raster terrain analysis group, seven GDAL DEM modes and GDAL Viewshed, plus selected GRASS 8.5 core tools.
+
+sources:
+  qgis44_native_terrain:
+    title: QGIS 4.4 raster terrain analysis
+    url: https://docs.qgis.org/4.4/en/docs/user_manual/processing_algs/qgis/rasterterrainanalysis.html
+    version: '4.4'
+  qgis44_gdal_raster:
+    title: QGIS 4.4 GDAL raster analysis
+    url: https://docs.qgis.org/4.4/en/docs/user_manual/processing_algs/gdal/rasteranalysis.html
+    version: '4.4'
+  gdal_dem:
+    title: GDAL DEM Processing
+    url: https://gdal.org/en/stable/programs/gdaldem.html
+    version: stable documentation
+  local_qgis403_help:
+    title: Local QGIS Processing help
+    version: '4.0.3'
+  qgis44_gdal_viewshed: {title: "QGIS 4.4 GDAL viewshed", url: "https://docs.qgis.org/4.4/en/docs/user_manual/processing_algs/gdal/rastermiscellaneous.html#viewshed", version: '4.4'}
+  qgis_upslope_source: {title: "QGIS implementation of Upslope area", url: https://github.com/qgis/QGIS/blob/master/src/analysis/processing/qgsalgorithmupslopearea.cpp}
+  grass85_slope_aspect: {title: "GRASS 8.5 r.slope.aspect", url: https://grass.osgeo.org/grass85/manuals/r.slope.aspect.html, version: '8.5'}
+  grass85_param_scale: {title: "GRASS 8.5 r.param.scale", url: https://grass.osgeo.org/grass85/manuals/r.param.scale.html, version: '8.5'}
+  grass85_geomorphon: {title: "GRASS 8.5 r.geomorphon", url: https://grass.osgeo.org/grass85/manuals/r.geomorphon.html, version: '8.5'}
+  grass85_relief: {title: "GRASS 8.5 r.relief", url: https://grass.osgeo.org/grass85/manuals/r.relief.html, version: '8.5'}
+  grass85_viewshed: {title: "GRASS 8.5 r.viewshed", url: https://grass.osgeo.org/grass85/manuals/r.viewshed.html, version: '8.5'}
+  grass85_horizon: {title: "GRASS 8.5 r.horizon", url: https://grass.osgeo.org/grass85/manuals/r.horizon.html, version: '8.5'}
+  grass85_watershed: {title: "GRASS 8.5 r.watershed", url: https://grass.osgeo.org/grass85/manuals/r.watershed.html, version: '8.5'}
+
+evidence:
+  watershed_low_slope: {source: grass85_watershed, section: 'A^T least-cost search algorithm'}
+  native_slope_doc: {source: qgis44_native_terrain, section: Slope}
+  native_aspect_doc: {source: qgis44_native_terrain, section: Aspect}
+  gdal_slope_doc: {source: qgis44_gdal_raster, section: Slope}
+  gdal_aspect_doc: {source: qgis44_gdal_raster, section: Aspect}
+  gdal_gradient_methods: {source: gdal_dem, section: Slope and aspect algorithms}
+  native_slope_help: {source: local_qgis403_help, section: 'qgis_process --json help native:slope'}
+  native_aspect_help: {source: local_qgis403_help, section: 'qgis_process --json help native:aspect'}
+  gdal_slope_help: {source: local_qgis403_help, section: 'qgis_process --json help gdal:slope'}
+  gdal_aspect_help: {source: local_qgis403_help, section: 'qgis_process --json help gdal:aspect'}
+  native_channelnetworkfromdem_doc: {source: qgis44_native_terrain, section: "Channel network and drainage basins from DEM"}
+  native_channelnetworkfromflowdirandorder_doc: {source: qgis44_native_terrain, section: "Channel network and drainage basins from multiple inputs"}
+  native_dtmslopebasedfilter_doc: {source: qgis44_native_terrain, section: "DTM filter (slope-based)"}
+  native_dtmslopebasedfilter_local: {source: local_qgis403_help, section: "qgis_process --json list (native:dtmslopebasedfilter)"}
+  native_fillsinkswangliu_doc: {source: qgis44_native_terrain, section: "Fill sinks (Wang & Liu)"}
+  native_fillsinkswangliu_local: {source: local_qgis403_help, section: "qgis_process --json list (native:fillsinkswangliu)"}
+  native_flowconnectivity_doc: {source: qgis44_native_terrain, section: "Flow connectivity"}
+  native_flowdirection_doc: {source: qgis44_native_terrain, section: "Flow direction"}
+  native_hillshade_doc: {source: qgis44_native_terrain, section: "Hillshade"}
+  native_hillshade_local: {source: local_qgis403_help, section: "qgis_process --json list (native:hillshade)"}
+  qgis_hypsometriccurves_doc: {source: qgis44_native_terrain, section: "Hypsometric curves"}
+  qgis_hypsometriccurves_local: {source: local_qgis403_help, section: "qgis_process --json list (qgis:hypsometriccurves)"}
+  native_relief_doc: {source: qgis44_native_terrain, section: "Relief"}
+  native_relief_local: {source: local_qgis403_help, section: "qgis_process --json list (qgis:relief)"}
+  native_ruggednessindex_doc: {source: qgis44_native_terrain, section: "Ruggedness index"}
+  native_ruggednessindex_local: {source: local_qgis403_help, section: "qgis_process --json list (native:ruggednessindex)"}
+  native_strahlerorderfromdem_doc: {source: qgis44_native_terrain, section: "Strahler order from DEM"}
+  native_strahlerorderfromflowdirection_doc: {source: qgis44_native_terrain, section: "Strahler order from DEM and flow direction"}
+  native_totalcurvature_doc: {source: qgis44_native_terrain, section: "Total curvature"}
+  native_totalcurvature_local: {source: local_qgis403_help, section: "qgis_process --json list (native:totalcurvature)"}
+  native_upslopeareafromlayer_doc: {source: qgis44_native_terrain, section: "Upslope area (from layer)"}
+  native_upslopeareafromlayer_source: {source: qgis_upslope_source, section: "Processing parameter definitions"}
+  native_upslopeareafrompoint_doc: {source: qgis44_native_terrain, section: "Upslope area (from point)"}
+  native_upslopeareafrompoint_source: {source: qgis_upslope_source, section: "Processing parameter definitions"}
+  gdal_colorrelief_doc: {source: qgis44_gdal_raster, section: "Color relief"}
+  gdal_colorrelief_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:colorrelief)"}
+  gdal_hillshade_doc: {source: qgis44_gdal_raster, section: "Hillshade"}
+  gdal_hillshade_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:hillshade)"}
+  gdal_roughness_doc: {source: qgis44_gdal_raster, section: "Roughness"}
+  gdal_roughness_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:roughness)"}
+  gdal_triterrainruggednessindex_doc: {source: qgis44_gdal_raster, section: "Terrain Ruggedness Index (TRI)"}
+  gdal_triterrainruggednessindex_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:triterrainruggednessindex)"}
+  gdal_tpitopographicpositionindex_doc: {source: qgis44_gdal_raster, section: "Topographic Position Index (TPI)"}
+  gdal_tpitopographicpositionindex_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:tpitopographicpositionindex)"}
+  gdal_viewshed_doc: {source: qgis44_gdal_viewshed, section: "Viewshed"}
+  gdal_viewshed_local: {source: local_qgis403_help, section: "qgis_process --json list (gdal:viewshed)"}
+  r_slope_aspect_doc: {source: grass85_slope_aspect, section: "Parameters and description"}
+  r_param_scale_doc: {source: grass85_param_scale, section: "Parameters and description"}
+  r_geomorphon_doc: {source: grass85_geomorphon, section: "Parameters and description"}
+  r_relief_doc: {source: grass85_relief, section: "Parameters and description"}
+  r_viewshed_doc: {source: grass85_viewshed, section: "Parameters and description"}
+  r_horizon_doc: {source: grass85_horizon, section: "Parameters and description"}
+  r_watershed_doc: {source: grass85_watershed, section: "Parameters and description"}
+
+algorithms:
+  d8:
+    name: D8
+    definition: Routes each draining cell to one of its eight neighboring cells.
+    evidence: native_flowdirection_doc
+  d_infinity:
+    name: D∞
+    definition: Determines a continuous downslope angle using triangular facets around each cell.
+    evidence: native_upslopeareafrompoint_doc
+  mfd:
+    name: Multiple flow direction (MFD)
+    definition: Partitions flow among lower neighbors according to a weighting rule.
+    evidence: r_watershed_doc
+  triangular_mfd:
+    name: Triangular MFD
+    definition: Uses triangular facets to partition flow across downslope directions.
+    evidence: native_upslopeareafrompoint_doc
+  adaptive_mfd:
+    name: Adaptive MFD
+    definition: Adjusts flow partitioning according to the local maximum downslope gradient.
+    evidence: native_upslopeareafrompoint_doc
+  strahler:
+    name: Strahler stream ordering
+    definition: Assigns hierarchical stream order from the topology of upstream channels.
+    evidence: native_strahlerorderfromdem_doc
+  wang_liu_sink_fill:
+    name: Wang and Liu sink filling
+    definition: Raises depressions to establish a drainage surface with an optional minimum gradient.
+    evidence: native_fillsinkswangliu_doc
+  a_t_least_cost:
+    name: A^T least-cost drainage search
+    definition: Establishes drainage paths using a least-cost search across the elevation grid.
+    evidence: watershed_low_slope
+
+data_concepts:
+  terrain_slope:
+    definition: Inclination of the terrain surface relative to the horizontal.
+    distinguish_by: [representation, unit, gradient_method, grid_resolution, nodata_handling]
+  terrain_aspect:
+    definition: Direction in which the terrain slope faces.
+    distinguish_by: [representation, unit, angle_origin, rotation_direction, flat_cell_encoding]
+  terrain_hillshade:
+    definition: "Shaded terrain intensity under simulated illumination."
+    representation: raster
+    distinguish_by: [illumination_model, azimuth, altitude, illumination_units]
+  terrain_color_relief:
+    definition: "Elevation or terrain relief rendered as a colored raster."
+    representation: raster
+    distinguish_by: [color_mapping, shading, bands]
+  elevation_frequency_distribution:
+    definition: "Frequency distribution of elevation values."
+    representation: table
+  terrain_ruggedness_index:
+    definition: "Neighborhood elevation heterogeneity expressed as a terrain ruggedness index."
+    representation: raster
+    distinguish_by: [formula, neighborhood, unit]
+  terrain_roughness:
+    definition: "Local terrain roughness expressed as neighborhood elevation range."
+    representation: raster
+    distinguish_by: [neighborhood, unit]
+  terrain_topographic_position_index:
+    definition: "Difference between a cell elevation and a local neighborhood mean elevation."
+    representation: raster
+    distinguish_by: [neighborhood, scale, unit]
+  terrain_total_curvature:
+    definition: "Total curvature of the elevation surface."
+    representation: raster
+    distinguish_by: [formula, sign_convention]
+  terrain_surface_elevation:
+    definition: "Elevation grid that may include above-ground objects."
+    representation: raster
+  terrain_nonground_elevation:
+    definition: "Elevation of cells classified as non-ground objects, with other cells masked."
+    representation: raster
+  terrain_flow_direction:
+    definition: "Routing direction from a terrain cell to its downstream neighbor."
+    representation: raster
+    distinguish_by: [encoding, routing_method, grid_alignment, sink_codes]
+  terrain_flow_connectivity:
+    definition: "Number of immediate upstream cells draining into a cell."
+    representation: raster
+    distinguish_by: [routing_method]
+  terrain_drainage_basins:
+    definition: "Areas draining to common outlets or channel segments."
+    representation: raster_or_vector
+    distinguish_by: [representation, delineation_method, basin_level]
+  terrain_channel_junctions:
+    definition: "Topological nodes of a derived channel network."
+    representation: vector
+  terrain_strahler_order:
+    definition: "Strahler ordering values on a terrain drainage network."
+    representation: raster
+    distinguish_by: [threshold, order_offset, nodata_handling]
+  terrain_hypsometric_curves:
+    definition: "Cumulative distribution of elevation and area within predefined regions."
+    representation: directory_of_csv
+    distinguish_by: [area_measure, elevation_step]
+  analysis_area_polygons:
+    definition: "Polygon boundaries used to delimit analysis regions."
+    representation: vector
+  terrain_outlet_locations:
+    definition: "Point locations that define targets in a drainage analysis."
+    representation: vector_or_coordinate
+  terrain_sink_routes:
+    definition: "Explicit routing overrides through DEM depressions."
+    representation: raster
+    distinguish_by: [encoding, grid_alignment]
+  terrain_upslope_flow_fraction:
+    definition: "Percentage of flow from each grid cell reaching the selected downstream targets."
+    representation: raster
+    distinguish_by: [routing_method, target_locations]
+  elevation_color_table:
+    definition: "Text rules mapping elevation values to colors."
+    representation: file
+  terrain_profile_curvature:
+    definition: "Curvature measured in the principal downslope profile."
+    representation: raster
+    distinguish_by: [curvature_definition, sign_convention, unit]
+  terrain_tangential_curvature:
+    definition: "Curvature tangent to contours measured in a plane normal to the surface."
+    representation: raster
+    distinguish_by: [curvature_definition, sign_convention, unit]
+  terrain_plan_curvature:
+    definition: "Curvature of elevation contours in a horizontal plane."
+    representation: raster
+    distinguish_by: [curvature_definition, sign_convention, unit]
+  terrain_landform_classes:
+    definition: "Morphological categories assigned to cells of an elevation surface."
+    representation: raster
+    distinguish_by: [classification_scheme, scale]
+  terrain_viewshed:
+    definition: "Visibility from a specified observer across an elevation surface."
+    representation: raster
+    distinguish_by: [cell_encoding, observer_height, target_height, refraction]
+  terrain_observer_location:
+    definition: "Observer coordinate used in line-of-sight analysis."
+    representation: coordinate
+  terrain_horizon_height:
+    definition: "Angular elevation of the terrain horizon by viewing direction."
+    representation: raster_or_table
+    distinguish_by: [unit, azimuth_convention, viewing_direction]
+  terrain_channel_cells:
+    definition: "Grid cells identified as part of a channel network."
+    representation: raster
+    distinguish_by: [network_threshold]
+  terrain_half_basins:
+    definition: "Left and right drainage halves split by stream segments."
+    representation: raster
+  terrain_wetness_index:
+    definition: "Topographic indicator of potential saturation using contributing area and slope."
+    representation: raster
+    distinguish_by: [formula, routing_method]
+  terrain_stream_power_index:
+    definition: "Topographic indicator of potential flow erosive power."
+    representation: raster
+    distinguish_by: [formula, routing_method]
+  terrain_ls_factor:
+    definition: "Slope length and steepness factor for erosion estimation."
+    representation: raster
+    distinguish_by: [erosion_model]
+  terrain_s_factor:
+    definition: "Slope steepness factor for erosion estimation."
+    representation: raster
+    distinguish_by: [erosion_model]
+  terrain_flow_weights:
+    definition: "Cell-level weights or generated flow supplied to a terrain routing model."
+    representation: raster
+  terrain_disturbed_land:
+    definition: "Fraction of land subject to disturbance used for erosion estimates."
+    representation: raster
+  terrain_blocking_cells:
+    definition: "Cells blocking overland flow or slope-length propagation."
+    representation: raster
+  terrain_flow_retention:
+    definition: "Percentage of surface flow retained during terrain routing."
+    representation: raster
+  geomorphon_pattern:
+    definition: "Directional line-of-sight pattern or its associated terrain-form metric."
+    representation: raster
+    distinguish_by: [metric, scale]
+  terrain_elevation_derivative:
+    definition: "A partial derivative of elevation in one or two horizontal directions."
+    representation: raster
+  terrain_longitudinal_curvature:
+    definition: "Curvature in the plane defined by the surface normal and maximum-gradient direction."
+    representation: raster
+  terrain_cross_sectional_curvature:
+    definition: "Curvature in the plane defined by the surface normal and a tangent to the contour."
+    representation: raster
+  terrain_principal_curvature:
+    definition: "Extremal curvature of a terrain surface."
+    representation: raster
+  geomorphon_profile:
+    definition: "Machine-readable directional profile for a selected geomorphon location."
+    representation: file
+
+model_tools:
+  qgis_native_slope:
+    name: Slope
+    provider: QGIS
+    documented_command: 'native:slope'
+    documented_version: '4.4'
+    qgis_processing: {status: local_help_verified, algorithm_id: 'native:slope', version: '4.0.3', evidence: native_slope_help}
+    execution_entries:
+      - {environment: qgis_processing, command: 'native:slope', status: local_help_verified}
+    inputs:
+      INPUT: {concept: terrain_elevation, required: true, original_label: Elevation layer, source_description: Digital Terrain Model, representation: raster, evidence: native_slope_doc}
+    outputs:
+      OUTPUT: {concept: terrain_slope, original_label: Slope, representation: raster, unit: degree, evidence: native_slope_doc}
+    parameters:
+      Z_FACTOR: {effect: Scales elevations relative to horizontal distances., evidence: native_slope_doc}
+      NODATA: {effect: Sets the output NoData value., evidence: native_slope_help}
+  qgis_gdal_slope:
+    name: Slope
+    provider: GDAL
+    documented_command: 'gdal:slope'
+    documented_version: '4.4'
+    qgis_processing: {status: local_help_verified, algorithm_id: 'gdal:slope', version: '4.0.3', evidence: gdal_slope_help}
+    execution_entries:
+      - {environment: qgis_processing, command: 'gdal:slope', status: local_help_verified}
+      - {environment: gdal_cli, command: gdaldem slope, status: documented, parameter_interface: GDAL CLI}
+    inputs:
+      INPUT: {concept: terrain_elevation, required: true, original_label: Input layer, source_description: Elevation raster, representation: raster, evidence: gdal_slope_doc}
+    outputs:
+      OUTPUT:
+        concept: terrain_slope
+        original_label: Slope
+        representation: raster
+        variants:
+          - {when: {AS_PERCENT: false}, unit: degree}
+          - {when: {AS_PERCENT: true}, unit: percent}
+        evidence: gdal_slope_doc
+    parameters:
+      AS_PERCENT: {effect: Switches the output from degrees to percent slope., evidence: gdal_slope_doc}
+      ZEVENBERGEN: {effect: Selects Zevenbergen–Thorne instead of the default Horn method., evidence: [gdal_slope_help, gdal_gradient_methods]}
+      COMPUTE_EDGES: {effect: Controls computation near edges and missing values., evidence: gdal_slope_doc}
+  qgis_native_aspect:
+    name: Aspect
+    provider: QGIS
+    documented_command: 'native:aspect'
+    documented_version: '4.4'
+    qgis_processing: {status: local_help_verified, algorithm_id: 'native:aspect', version: '4.0.3', evidence: native_aspect_help}
+    execution_entries:
+      - {environment: qgis_processing, command: 'native:aspect', status: local_help_verified}
+    inputs:
+      INPUT: {concept: terrain_elevation, required: true, original_label: Elevation layer, source_description: Digital Terrain Model, representation: raster, evidence: native_aspect_doc}
+    outputs:
+      OUTPUT: {concept: terrain_aspect, original_label: Aspect, representation: raster, unit: degree, angle_origin: north, rotation_direction: clockwise, evidence: native_aspect_doc}
+  qgis_gdal_aspect:
+    name: Aspect
+    provider: GDAL
+    documented_command: 'gdal:aspect'
+    documented_version: '4.4'
+    qgis_processing: {status: local_help_verified, algorithm_id: 'gdal:aspect', version: '4.0.3', evidence: gdal_aspect_help}
+    execution_entries:
+      - {environment: qgis_processing, command: 'gdal:aspect', status: local_help_verified}
+      - {environment: gdal_cli, command: gdaldem aspect, status: documented, parameter_interface: GDAL CLI}
+    inputs:
+      INPUT: {concept: terrain_elevation, required: true, original_label: Input layer, source_description: Elevation raster, representation: raster, evidence: gdal_aspect_doc}
+    outputs:
+      OUTPUT:
+        concept: terrain_aspect
+        original_label: Aspect
+        representation: raster
+        unit: degree
+        variants:
+          - {when: {TRIG_ANGLE: false}, angle_origin: north, rotation_direction: clockwise}
+          - {when: {TRIG_ANGLE: true}, angle_origin: east, rotation_direction: counterclockwise}
+        evidence: gdal_aspect_doc
+    parameters:
+      TRIG_ANGLE: {effect: Selects the trigonometric convention instead of compass azimuth., evidence: gdal_aspect_doc}
+      ZERO_FLAT: {effect: Allows zero instead of NoData for flat cells., evidence: gdal_aspect_doc}
+
+  qgis_native_channelnetworkfromdem:
+    name: "Channel network and drainage basins from DEM"
+    provider: "QGIS"
+    documented_command: "native:channelnetworkfromdem"
+    documented_version: '4.4'
+    evidence: ["native_channelnetworkfromdem_doc"]
+    algorithm_uses:
+      - {algorithm_id: d8, stage: flow_routing, role: internal, output_ports: [CHANNELS, BASINS, JUNCTIONS], evidence: native_channelnetworkfromdem_doc}
+      - {algorithm_id: strahler, stage: stream_ordering, role: internal, output_ports: [CHANNELS, BASINS, JUNCTIONS], evidence: native_channelnetworkfromdem_doc}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:channelnetworkfromdem", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_channelnetworkfromdem_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:channelnetworkfromdem", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "native_channelnetworkfromdem_doc"}
+    outputs:
+      CHANNELS: {concept: "river_network_lines", original_label: "Channels", representation: "vector", geometry: "line", required: false, derivation: "terrain_derived", evidence: "native_channelnetworkfromdem_doc"}
+      BASINS: {concept: "terrain_drainage_basins", original_label: "Drainage Basins", representation: "vector", geometry: "polygon", required: false, evidence: "native_channelnetworkfromdem_doc"}
+      JUNCTIONS: {concept: "terrain_channel_junctions", original_label: "Junctions", representation: "vector", geometry: "point", required: false, evidence: "native_channelnetworkfromdem_doc"}
+    parameters:
+      THRESHOLD: {default: 5, minimum: 1, effect: "Minimum stream order used to begin channel segments.", evidence: "native_channelnetworkfromdem_doc"}
+      SUBBASINS: {default: true, effect: "Controls delineation of subbasins.", evidence: "native_channelnetworkfromdem_doc"}
+
+  qgis_native_channelnetworkfromflowdirandorder:
+    name: "Channel network and drainage basins from multiple inputs"
+    provider: "QGIS"
+    documented_command: "native:channelnetworkfromflowdirandorder"
+    documented_version: '4.4'
+    evidence: ["native_channelnetworkfromflowdirandorder_doc"]
+    algorithm_uses:
+      - {algorithm_id: d8, stage: flow_routing, role: input_dependency, input_port: INPUT_FLOW_DIR, output_ports: [CHANNELS, BASINS, JUNCTIONS], evidence: native_channelnetworkfromflowdirandorder_doc}
+      - {algorithm_id: strahler, stage: stream_ordering, role: input_dependency, input_port: INPUT_STRAHLER, output_ports: [CHANNELS, BASINS, JUNCTIONS], evidence: native_channelnetworkfromflowdirandorder_doc}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:channelnetworkfromflowdirandorder", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_channelnetworkfromflowdirandorder_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:channelnetworkfromflowdirandorder", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    applicability: "Use aligned rasters derived from the same DEM and verify flow direction encoding and stream-order threshold."
+    inputs:
+      INPUT_DEM: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "native_channelnetworkfromflowdirandorder_doc"}
+      INPUT_FLOW_DIR: {concept: "terrain_flow_direction", original_label: "Flow direction raster", representation: "raster", required: true, encoding: "saga_d8_clockwise_from_north", evidence: "native_channelnetworkfromflowdirandorder_doc"}
+      INPUT_STRAHLER: {concept: "terrain_strahler_order", original_label: "Strahler order raster", representation: "raster", required: true, evidence: "native_channelnetworkfromflowdirandorder_doc"}
+    outputs:
+      CHANNELS: {concept: "river_network_lines", original_label: "Channels", representation: "vector", geometry: "line", required: false, derivation: "terrain_derived", evidence: "native_channelnetworkfromflowdirandorder_doc"}
+      BASINS: {concept: "terrain_drainage_basins", original_label: "Drainage Basins", representation: "vector", geometry: "polygon", required: false, evidence: "native_channelnetworkfromflowdirandorder_doc"}
+      JUNCTIONS: {concept: "terrain_channel_junctions", original_label: "Junctions", representation: "vector", geometry: "point", required: false, evidence: "native_channelnetworkfromflowdirandorder_doc"}
+    parameters:
+      THRESHOLD: {default: 5, minimum: 1, effect: "Minimum stream order used to begin channel segments.", evidence: "native_channelnetworkfromflowdirandorder_doc"}
+      SUBBASINS: {default: true, effect: "Controls delineation of subbasins.", evidence: "native_channelnetworkfromflowdirandorder_doc"}
+
+  qgis_native_dtmslopebasedfilter:
+    name: "DTM filter (slope-based)"
+    provider: "QGIS"
+    documented_command: "native:dtmslopebasedfilter"
+    documented_version: '4.4'
+    evidence: ["native_dtmslopebasedfilter_doc", "native_dtmslopebasedfilter_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "native:dtmslopebasedfilter", version: "4.0.3", evidence: "native_dtmslopebasedfilter_local"}
+    execution_entries: [{environment: "qgis_processing", command: "native:dtmslopebasedfilter", status: "local_list_verified"}]
+    inputs:
+      INPUT: {concept: "terrain_surface_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "native_dtmslopebasedfilter_doc"}
+    outputs:
+      OUTPUT_GROUND: {concept: "terrain_elevation", original_label: "Output layer (ground)", representation: "raster", required: false, conditioning: "ground_cells_only", evidence: "native_dtmslopebasedfilter_doc"}
+      OUTPUT_NONGROUND: {concept: "terrain_nonground_elevation", original_label: "Output layer (non-ground objects)", representation: "raster", required: false, evidence: "native_dtmslopebasedfilter_doc"}
+    parameters:
+      BAND: {effect: "Selects elevation band.", evidence: "native_dtmslopebasedfilter_doc"}
+      RADIUS: {default: 5, unit: "pixel", effect: "Controls neighborhood reach.", evidence: "native_dtmslopebasedfilter_doc"}
+      TERRAIN_SLOPE: {default: 30, unit: "percent", effect: "Expected terrain slope adjusted for horizontal-to-vertical units.", evidence: "native_dtmslopebasedfilter_doc"}
+      FILTER_MODIFICATION: {default: 0, effect: "Optionally tightens or relaxes the filter.", evidence: "native_dtmslopebasedfilter_doc"}
+      STANDARD_DEVIATION: {default: 0.1, effect: "Controls confidence interval in the modified filter.", evidence: "native_dtmslopebasedfilter_doc"}
+
+  qgis_native_fillsinkswangliu:
+    name: "Fill sinks (Wang & Liu)"
+    provider: "QGIS"
+    documented_command: "native:fillsinkswangliu"
+    documented_version: '4.4'
+    evidence: ["native_fillsinkswangliu_doc", "native_fillsinkswangliu_local"]
+    algorithm_uses:
+      - {algorithm_id: wang_liu_sink_fill, stage: dem_conditioning, role: internal, output_ports: [OUTPUT_FILLED_DEM, OUTPUT_FLOW_DIRECTIONS, OUTPUT_WATERSHED_BASINS], evidence: native_fillsinkswangliu_doc}
+      - {algorithm_id: d8, stage: flow_routing, role: internal, output_ports: [OUTPUT_FLOW_DIRECTIONS], evidence: native_fillsinkswangliu_doc}
+    qgis_processing: {status: "local_list_verified", algorithm_id: "native:fillsinkswangliu", version: "4.0.3", evidence: "native_fillsinkswangliu_local"}
+    execution_entries: [{environment: "qgis_processing", command: "native:fillsinkswangliu", status: "local_list_verified"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "native_fillsinkswangliu_doc"}
+    outputs:
+      OUTPUT_FILLED_DEM: {concept: "terrain_elevation", original_label: "Output layer (filled DEM)", representation: "raster", required: false, conditioning: "depression_filled", method: "Wang and Liu", evidence: "native_fillsinkswangliu_doc"}
+      OUTPUT_FLOW_DIRECTIONS: {concept: "terrain_flow_direction", original_label: "Output layer (flow directions)", representation: "raster", required: false, encoding: "saga_d8_clockwise_from_north", routing_method: "D8", evidence: "native_fillsinkswangliu_doc"}
+      OUTPUT_WATERSHED_BASINS: {concept: "terrain_drainage_basins", original_label: "Output layer (watershed basins)", representation: "raster", required: false, evidence: "native_fillsinkswangliu_doc"}
+    parameters:
+      MIN_SLOPE: {default: 0.01, unit: "degree", effect: "Preserves a minimum gradient along drainage paths. Zero allows flats.", evidence: "native_fillsinkswangliu_doc"}
+
+  qgis_native_flowconnectivity:
+    name: "Flow connectivity"
+    provider: "QGIS"
+    documented_command: "native:flowconnectivity"
+    documented_version: '4.4'
+    evidence: ["native_flowconnectivity_doc"]
+    algorithm_uses:
+      - {algorithm_id: d8, stage: flow_routing, role: internal, output_ports: [OUTPUT], evidence: native_flowconnectivity_doc}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:flowconnectivity", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_flowconnectivity_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:flowconnectivity", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "native_flowconnectivity_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_flow_connectivity", original_label: "Flow connectivity", representation: "raster", unit: "cell_count", routing_method: "D8", evidence: "native_flowconnectivity_doc"}
+
+  qgis_native_flowdirection:
+    name: "Flow direction"
+    provider: "QGIS"
+    documented_command: "native:flowdirection"
+    documented_version: '4.4'
+    evidence: ["native_flowdirection_doc"]
+    algorithm_uses:
+      - algorithm_id: d8
+        stage: flow_routing
+        role: internal
+        output_ports: [OUTPUT]
+        evidence: native_flowdirection_doc
+        applicability:
+          - kind: output_limitation
+            context_dimensions: [flat_cells, sink_cells]
+            check: Identify whether unresolved flat and sink cells affect downstream use of the flow grid.
+            effect: This implementation encodes flat cells as -2 and sinks as -1.
+            evidence: native_flowdirection_doc
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:flowdirection", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_flowdirection_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:flowdirection", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "native_flowdirection_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_flow_direction", original_label: "Flow direction", representation: "raster", encoding: "saga_d8_clockwise_from_north", routing_method: "D8", sink_code: -1, flat_code: -2, evidence: "native_flowdirection_doc"}
+
+  qgis_native_hillshade:
+    name: "Hillshade"
+    provider: "QGIS"
+    documented_command: "native:hillshade"
+    documented_version: '4.4'
+    evidence: ["native_hillshade_doc", "native_hillshade_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "native:hillshade", version: "4.0.3", evidence: "native_hillshade_local"}
+    execution_entries: [{environment: "qgis_processing", command: "native:hillshade", status: "local_list_verified"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation layer", representation: "raster", required: true, evidence: "native_hillshade_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_hillshade", original_label: "Hillshade", representation: "raster", illumination_model: "single_direction", value_range: [0, 255], evidence: "native_hillshade_doc"}
+    parameters:
+      AZIMUTH: {effect: "Horizontal direction of the light source.", evidence: "native_hillshade_doc"}
+      V_ANGLE: {effect: "Vertical angle of the light source.", evidence: "native_hillshade_doc"}
+      Z_FACTOR: {effect: "Scales elevation before computing shading.", evidence: "native_hillshade_doc"}
+
+  qgis_hypsometriccurves:
+    name: "Hypsometric curves"
+    provider: "QGIS"
+    documented_command: "qgis:hypsometriccurves"
+    documented_version: '4.4'
+    evidence: ["qgis_hypsometriccurves_doc", "qgis_hypsometriccurves_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "qgis:hypsometriccurves", version: "4.0.3", evidence: "qgis_hypsometriccurves_local"}
+    execution_entries: [{environment: "qgis_processing", command: "qgis:hypsometriccurves", status: "local_list_verified"}]
+    inputs:
+      INPUT_DEM: {concept: "terrain_elevation", original_label: "DEM to analyze", representation: "raster", required: true, evidence: "qgis_hypsometriccurves_doc"}
+      BOUNDARY_LAYER: {concept: "analysis_area_polygons", original_label: "Boundary layer", representation: "vector", required: true, geometry: "polygon", evidence: "qgis_hypsometriccurves_doc"}
+    outputs:
+      OUTPUT_DIRECTORY:
+        concept: "terrain_hypsometric_curves"
+        original_label: "Hypsometric curves"
+        representation: "directory_of_csv"
+        evidence: "qgis_hypsometriccurves_doc"
+        variants:
+          - {when: {USE_PERCENTAGE: false}, area_measure: "absolute_area"}
+          - {when: {USE_PERCENTAGE: true}, area_measure: "percent"}
+    parameters:
+      STEP: {default: 100, effect: "Elevation interval for the cumulative curve.", evidence: "qgis_hypsometriccurves_doc"}
+      USE_PERCENTAGE: {default: false, effect: "Chooses percentage or absolute area.", evidence: "qgis_hypsometriccurves_doc"}
+
+  qgis_native_relief:
+    name: "Relief"
+    provider: "QGIS"
+    documented_command: "native:relief"
+    documented_version: '4.4'
+    evidence: ["native_relief_doc", "native_relief_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "qgis:relief", version: "4.0.3", documented_id: "native:relief", evidence: "native_relief_local"}
+    execution_entries: [{environment: "qgis_processing", command: "qgis:relief", status: "local_list_verified"}, {environment: "qgis_processing", command: "native:relief", minimum_version: "4.4", status: "documented"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation layer", representation: "raster", required: true, evidence: "native_relief_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_color_relief", original_label: "Relief", representation: "raster", shading: "shaded", evidence: "native_relief_doc"}
+      FREQUENCY_DISTRIBUTION: {concept: "elevation_frequency_distribution", original_label: "Frequency distribution", representation: "table", required: false, file_format: "csv", evidence: "native_relief_doc"}
+    parameters:
+      AUTO_COLORS: {default: false, effect: "Generates elevation classes automatically.", evidence: "native_relief_doc"}
+      COLORS: {effect: "Defines manual elevation-color classes.", evidence: "native_relief_doc"}
+      Z_FACTOR: {effect: "Controls vertical exaggeration.", evidence: "native_relief_doc"}
+
+  qgis_native_ruggednessindex:
+    name: "Ruggedness index"
+    provider: "QGIS"
+    documented_command: "native:ruggednessindex"
+    documented_version: '4.4'
+    evidence: ["native_ruggednessindex_doc", "native_ruggednessindex_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "native:ruggednessindex", version: "4.0.3", evidence: "native_ruggednessindex_local"}
+    execution_entries: [{environment: "qgis_processing", command: "native:ruggednessindex", status: "local_list_verified"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation layer", representation: "raster", required: true, evidence: "native_ruggednessindex_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_ruggedness_index", original_label: "Ruggedness", representation: "raster", method: "Riley et al. (1999)", neighborhood: "3x3", evidence: "native_ruggednessindex_doc"}
+    parameters:
+      Z_FACTOR: {effect: "Scales elevation relative to horizontal distances.", evidence: "native_ruggednessindex_doc"}
+
+  qgis_native_strahlerorderfromdem:
+    name: "Strahler order from DEM"
+    provider: "QGIS"
+    documented_command: "native:strahlerorderfromdem"
+    documented_version: '4.4'
+    evidence: ["native_strahlerorderfromdem_doc"]
+    algorithm_uses:
+      - {algorithm_id: d8, stage: flow_routing, role: internal, output_ports: [OUTPUT], evidence: native_strahlerorderfromdem_doc}
+      - {algorithm_id: strahler, stage: stream_ordering, role: internal, output_ports: [OUTPUT], evidence: native_strahlerorderfromdem_doc}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:strahlerorderfromdem", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_strahlerorderfromdem_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:strahlerorderfromdem", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "native_strahlerorderfromdem_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_strahler_order", original_label: "Strahler order", representation: "raster", routing_method: "D8", evidence: "native_strahlerorderfromdem_doc"}
+    parameters:
+      THRESHOLD: {default: 1, minimum: 1, effect: "One preserves raw orders. Higher values mask low orders and offset surviving values.", evidence: "native_strahlerorderfromdem_doc"}
+
+  qgis_native_strahlerorderfromflowdirection:
+    name: "Strahler order from DEM and flow direction"
+    provider: "QGIS"
+    documented_command: "native:strahlerorderfromflowdirection"
+    documented_version: '4.4'
+    evidence: ["native_strahlerorderfromflowdirection_doc"]
+    algorithm_uses:
+      - {algorithm_id: d8, stage: flow_routing, role: input_dependency, input_port: INPUT_FLOW_DIRECTION, output_ports: [OUTPUT], evidence: native_strahlerorderfromflowdirection_doc}
+      - {algorithm_id: strahler, stage: stream_ordering, role: internal, output_ports: [OUTPUT], evidence: native_strahlerorderfromflowdirection_doc}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:strahlerorderfromflowdirection", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_strahlerorderfromflowdirection_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:strahlerorderfromflowdirection", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    applicability: "The flow-direction grid must use the expected encoding and align with the DEM."
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "native_strahlerorderfromflowdirection_doc"}
+      INPUT_FLOW_DIRECTION: {concept: "terrain_flow_direction", original_label: "Flow direction raster", representation: "raster", required: true, encoding: "saga_d8_clockwise_from_north", evidence: "native_strahlerorderfromflowdirection_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_strahler_order", original_label: "Strahler order", representation: "raster", routing_method: "D8", evidence: "native_strahlerorderfromflowdirection_doc"}
+    parameters:
+      THRESHOLD: {default: 1, minimum: 1, effect: "One preserves raw orders. Higher values mask low orders and offset surviving values.", evidence: "native_strahlerorderfromflowdirection_doc"}
+
+  qgis_native_totalcurvature:
+    name: "Total curvature"
+    provider: "QGIS"
+    documented_command: "native:totalcurvature"
+    documented_version: '4.4'
+    evidence: ["native_totalcurvature_doc", "native_totalcurvature_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "native:totalcurvature", version: "4.0.3", evidence: "native_totalcurvature_local"}
+    execution_entries: [{environment: "qgis_processing", command: "native:totalcurvature", status: "local_list_verified"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Elevation layer", representation: "raster", required: true, evidence: "native_totalcurvature_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_total_curvature", original_label: "Total curvature", representation: "raster", sign_convention: "convex_positive", evidence: "native_totalcurvature_doc"}
+    parameters:
+      Z_FACTOR: {effect: "Scales elevation before calculating curvature.", evidence: "native_totalcurvature_doc"}
+
+  qgis_native_upslopeareafromlayer:
+    name: "Upslope area (from layer)"
+    provider: "QGIS"
+    documented_command: "native:upslopeareafromlayer"
+    documented_version: '4.4'
+    evidence: ["native_upslopeareafromlayer_doc", "native_upslopeareafromlayer_source"]
+    algorithm_uses: &upslope_routing
+      - {algorithm_id: d8, stage: flow_routing, role: internal, when: {METHOD: 0}, output_ports: [OUTPUT]}
+      - {algorithm_id: d_infinity, stage: flow_routing, role: internal, when: {METHOD: 1}, output_ports: [OUTPUT]}
+      - {algorithm_id: mfd, stage: flow_routing, role: internal, when: {METHOD: 2}, default: true, output_ports: [OUTPUT]}
+      - {algorithm_id: triangular_mfd, stage: flow_routing, role: internal, when: {METHOD: 3}, output_ports: [OUTPUT]}
+      - {algorithm_id: adaptive_mfd, stage: flow_routing, role: internal, when: {METHOD: 4}, output_ports: [OUTPUT]}
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:upslopeareafromlayer", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_upslopeareafromlayer_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:upslopeareafromlayer", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    applicability: "At least one target must fall in the DEM extent. Align any sink routes to the DEM."
+    inputs:
+      ELEVATION: {concept: "terrain_elevation", original_label: "Elevation", representation: "raster", required: true, evidence: "native_upslopeareafromlayer_source"}
+      TARGET_LAYER: {concept: "terrain_outlet_locations", original_label: "Target point layer", representation: "vector", required: true, geometry: "point", evidence: "native_upslopeareafromlayer_source"}
+      SINK_ROUTES: {concept: "terrain_sink_routes", original_label: "Sink routes", representation: "raster", required: false, evidence: "native_upslopeareafromlayer_source"}
+    outputs:
+      OUTPUT: {concept: "terrain_upslope_flow_fraction", original_label: "Upslope area", representation: "raster", unit: "percent", value_range: [0, 100], evidence: "native_upslopeareafromlayer_doc"}
+    parameters:
+      METHOD: {default: 2, values: ["D8", "D-infinity", "MFD", "triangular MFD", "adaptive MFD"], effect: "Selects flow routing method by zero-based index.", evidence: "native_upslopeareafromlayer_source"}
+      CONVERGE: {default: 1.1, effect: "Controls slope-based weighting for applicable MFD methods.", evidence: "native_upslopeareafromlayer_source"}
+      MFD_CONTOUR: {default: false, effect: "Applies contour length weighting for MFD.", evidence: "native_upslopeareafromlayer_source"}
+
+  qgis_native_upslopeareafrompoint:
+    name: "Upslope area (from point)"
+    provider: "QGIS"
+    documented_command: "native:upslopeareafrompoint"
+    documented_version: '4.4'
+    evidence: ["native_upslopeareafrompoint_doc", "native_upslopeareafrompoint_source"]
+    algorithm_uses: *upslope_routing
+    qgis_processing: {status: "documented_for_newer_version", algorithm_id: "native:upslopeareafrompoint", minimum_version: "4.4", local_version: "4.0.3", evidence: "native_upslopeareafrompoint_doc"}
+    execution_entries: [{environment: "qgis_processing", command: "native:upslopeareafrompoint", status: "documented_for_newer_version", minimum_version: "4.4"}]
+    applicability: "The target must fall in the DEM extent. Align any sink routes to the DEM."
+    inputs:
+      ELEVATION: {concept: "terrain_elevation", original_label: "Elevation", representation: "raster", required: true, evidence: "native_upslopeareafrompoint_source"}
+      TARGET_PT: {concept: "terrain_outlet_locations", original_label: "Target point", representation: "coordinate", required: true, evidence: "native_upslopeareafrompoint_source"}
+      SINK_ROUTES: {concept: "terrain_sink_routes", original_label: "Sink routes", representation: "raster", required: false, evidence: "native_upslopeareafrompoint_source"}
+    outputs:
+      OUTPUT: {concept: "terrain_upslope_flow_fraction", original_label: "Upslope area", representation: "raster", unit: "percent", value_range: [0, 100], evidence: "native_upslopeareafrompoint_doc"}
+    parameters:
+      METHOD: {default: 2, values: ["D8", "D-infinity", "MFD", "triangular MFD", "adaptive MFD"], effect: "Selects flow routing method by zero-based index.", evidence: "native_upslopeareafrompoint_source"}
+      CONVERGE: {default: 1.1, effect: "Controls slope-based weighting for applicable MFD methods.", evidence: "native_upslopeareafrompoint_source"}
+      MFD_CONTOUR: {default: false, effect: "Applies contour length weighting for MFD.", evidence: "native_upslopeareafrompoint_source"}
+
+  qgis_gdal_colorrelief:
+    name: "Color relief"
+    provider: "GDAL"
+    documented_command: "gdal:colorrelief"
+    documented_version: '4.4'
+    evidence: ["gdal_colorrelief_doc", "gdal_colorrelief_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:colorrelief", version: "4.0.3", evidence: "gdal_colorrelief_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:colorrelief", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdaldem color-relief", status: "documented", parameter_interface: "GDAL CLI"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "gdal_colorrelief_doc"}
+      COLOR_TABLE: {concept: "elevation_color_table", original_label: "Color configuration file", representation: "file", required: true, evidence: "gdal_colorrelief_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_color_relief", original_label: "Color relief", representation: "raster", shading: "none", evidence: "gdal_colorrelief_doc"}
+    parameters:
+      MATCH_MODE: {default: 2, values: ["exact", "nearest", "interpolated"], evidence: "gdal_colorrelief_doc"}
+      BAND: {default: 1, effect: "Selects elevation band.", evidence: "gdal_colorrelief_doc"}
+
+  qgis_gdal_hillshade:
+    name: "Hillshade"
+    provider: "GDAL"
+    documented_command: "gdal:hillshade"
+    documented_version: '4.4'
+    evidence: ["gdal_hillshade_doc", "gdal_hillshade_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:hillshade", version: "4.0.3", evidence: "gdal_hillshade_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:hillshade", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdaldem hillshade", status: "documented", parameter_interface: "GDAL CLI"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "gdal_hillshade_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_hillshade", original_label: "Hillshade", representation: "raster", illumination_units: "byte_intensity", evidence: "gdal_hillshade_doc"}
+    parameters:
+      AZIMUTH: {effect: "Horizontal light direction.", evidence: "gdal_hillshade_doc"}
+      ALTITUDE: {effect: "Sun elevation.", evidence: "gdal_hillshade_doc"}
+      SCALE: {effect: "Ratio between vertical and horizontal units.", evidence: "gdal_hillshade_doc"}
+      Z_FACTOR: {effect: "Vertical exaggeration.", evidence: "gdal_hillshade_doc"}
+      ZEVENBERGEN: {effect: "Selects Zevenbergen–Thorne gradient.", evidence: "gdal_hillshade_doc"}
+      COMBINED: {effect: "Uses combined shading.", evidence: "gdal_hillshade_doc"}
+      MULTIDIRECTIONAL: {effect: "Uses illumination from multiple azimuths.", evidence: "gdal_hillshade_doc"}
+
+  qgis_gdal_roughness:
+    name: "Roughness"
+    provider: "GDAL"
+    documented_command: "gdal:roughness"
+    documented_version: '4.4'
+    evidence: ["gdal_roughness_doc", "gdal_roughness_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:roughness", version: "4.0.3", evidence: "gdal_roughness_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:roughness", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdaldem roughness", status: "documented", parameter_interface: "GDAL CLI"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "gdal_roughness_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_roughness", original_label: "Roughness", representation: "raster", method: "maximum_minus_minimum", neighborhood: "3x3", unit: "input_elevation_unit", evidence: "gdal_roughness_doc"}
+    parameters:
+      COMPUTE_EDGES: {default: false, effect: "Controls computation near edges and missing values.", evidence: "gdal_roughness_doc"}
+
+  qgis_gdal_triterrainruggednessindex:
+    name: "Terrain Ruggedness Index (TRI)"
+    provider: "GDAL"
+    documented_command: "gdal:triterrainruggednessindex"
+    documented_version: '4.4'
+    evidence: ["gdal_triterrainruggednessindex_doc", "gdal_triterrainruggednessindex_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:triterrainruggednessindex", version: "4.0.3", evidence: "gdal_triterrainruggednessindex_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:triterrainruggednessindex", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdaldem TRI", status: "documented", parameter_interface: "GDAL CLI"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "gdal_triterrainruggednessindex_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_ruggedness_index", original_label: "Terrain Ruggedness Index", representation: "raster", method: "Riley (GDAL 3.13 default)", neighborhood: "3x3", unit: "input_elevation_unit", evidence: "gdal_triterrainruggednessindex_doc"}
+    parameters:
+      COMPUTE_EDGES: {default: false, effect: "Controls computation near edges and missing values.", evidence: "gdal_triterrainruggednessindex_doc"}
+
+  qgis_gdal_tpitopographicpositionindex:
+    name: "Topographic Position Index (TPI)"
+    provider: "GDAL"
+    documented_command: "gdal:tpitopographicpositionindex"
+    documented_version: '4.4'
+    evidence: ["gdal_tpitopographicpositionindex_doc", "gdal_tpitopographicpositionindex_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:tpitopographicpositionindex", version: "4.0.3", evidence: "gdal_tpitopographicpositionindex_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:tpitopographicpositionindex", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdaldem TPI", status: "documented", parameter_interface: "GDAL CLI"}]
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input layer", representation: "raster", required: true, evidence: "gdal_tpitopographicpositionindex_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_topographic_position_index", original_label: "Topographic Position Index", representation: "raster", neighborhood: "3x3", unit: "input_elevation_unit", evidence: "gdal_tpitopographicpositionindex_doc"}
+    parameters:
+      COMPUTE_EDGES: {default: false, effect: "Controls computation near edges and missing values.", evidence: "gdal_tpitopographicpositionindex_doc"}
+
+  qgis_gdal_viewshed:
+    name: "Viewshed"
+    provider: "GDAL"
+    documented_command: "gdal:viewshed"
+    documented_version: '4.4'
+    evidence: ["gdal_viewshed_doc", "gdal_viewshed_local"]
+    qgis_processing: {status: "local_list_verified", algorithm_id: "gdal:viewshed", version: "4.0.3", evidence: "gdal_viewshed_local"}
+    execution_entries: [{environment: "qgis_processing", command: "gdal:viewshed", status: "local_list_verified"}, {environment: "gdal_cli", command: "gdal_viewshed", status: "documented", parameter_interface: "GDAL CLI"}]
+    applicability: "Use a projected DEM for meaningful distance-based visibility."
+    inputs:
+      INPUT: {concept: "terrain_elevation", original_label: "Input elevation raster", representation: "raster", required: true, evidence: "gdal_viewshed_doc"}
+      OBSERVER: {concept: "terrain_observer_location", original_label: "Observer location", representation: "coordinate", required: true, evidence: "gdal_viewshed_doc"}
+    outputs:
+      OUTPUT: {concept: "terrain_viewshed", original_label: "Output", representation: "raster", implementation: "GDAL", evidence: "gdal_viewshed_doc"}
+    parameters:
+      OBSERVER_HEIGHT: {default: 1, effect: "Height of observer above the DEM.", evidence: "gdal_viewshed_doc"}
+      TARGET_HEIGHT: {default: 1, effect: "Height of target above the DEM.", evidence: "gdal_viewshed_doc"}
+      MAX_DISTANCE: {default: 100, effect: "Limits visibility analysis extent.", evidence: "gdal_viewshed_doc"}
+
+  grass_8_5_slope_aspect:
+    name: "Slope, aspect and derivatives"
+    provider: "GRASS GIS"
+    documented_command: "r.slope.aspect"
+    documented_version: '8.5'
+    evidence: ["r_slope_aspect_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.slope.aspect", documented_version: '8.5', status: documented}]
+    inputs:
+      elevation: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "r_slope_aspect_doc"}
+    outputs:
+      slope:
+        concept: "terrain_slope"
+        original_label: "Slope"
+        representation: "raster"
+        required: false
+        gradient_method: "Horn"
+        evidence: "r_slope_aspect_doc"
+        variants:
+          - {when: {format: "degrees"}, unit: "degree"}
+          - {when: {format: "percent"}, unit: "percent"}
+      aspect: {concept: "terrain_aspect", original_label: "Aspect", representation: "raster", required: false, unit: "degree", angle_origin: "east", rotation_direction: "counterclockwise", east_value: 360, flat_cell_encoding: "zero by default; flag -n gives -9999", evidence: "r_slope_aspect_doc"}
+      pcurvature: {concept: "terrain_profile_curvature", original_label: "Profile curvature", representation: "raster", required: false, evidence: "r_slope_aspect_doc"}
+      tcurvature: {concept: "terrain_tangential_curvature", original_label: "Tangential curvature", representation: "raster", required: false, evidence: "r_slope_aspect_doc"}
+      dx: {concept: "terrain_elevation_derivative", original_label: "dx", representation: "raster", required: false, derivative: "dx", evidence: "r_slope_aspect_doc"}
+      dy: {concept: "terrain_elevation_derivative", original_label: "dy", representation: "raster", required: false, derivative: "dy", evidence: "r_slope_aspect_doc"}
+      dxx: {concept: "terrain_elevation_derivative", original_label: "dxx", representation: "raster", required: false, derivative: "dxx", evidence: "r_slope_aspect_doc"}
+      dyy: {concept: "terrain_elevation_derivative", original_label: "dyy", representation: "raster", required: false, derivative: "dyy", evidence: "r_slope_aspect_doc"}
+      dxy: {concept: "terrain_elevation_derivative", original_label: "dxy", representation: "raster", required: false, derivative: "dxy", evidence: "r_slope_aspect_doc"}
+    parameters:
+      format: {default: "degrees", values: ["degrees", "percent"], effect: "Selects slope output units.", evidence: "r_slope_aspect_doc"}
+      precision: {default: "FCELL", effect: "Controls raster type.", evidence: "r_slope_aspect_doc"}
+      zscale: {default: 1, effect: "Scales elevation to horizontal units.", evidence: "r_slope_aspect_doc"}
+      min_slope: {default: 0, effect: "Sets the minimum slope for valid aspect calculations.", evidence: "r_slope_aspect_doc"}
+
+  grass_8_5_param_scale:
+    name: "Multiscale terrain parameters"
+    provider: "GRASS GIS"
+    documented_command: "r.param.scale"
+    documented_version: '8.5'
+    evidence: ["r_param_scale_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.param.scale", documented_version: '8.5', status: documented}]
+    inputs:
+      input: {concept: "terrain_elevation", original_label: "Input elevation raster", representation: "raster", required: true, evidence: "r_param_scale_doc"}
+    outputs:
+      output.elev:
+        concept: "terrain_elevation"
+        original_label: "Generalized elevation"
+        representation: "raster"
+        conditioning: "local_quadratic_fit"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "elev"}}
+      output.slope:
+        concept: "terrain_slope"
+        original_label: "Slope"
+        representation: "raster"
+        unit: "degree"
+        gradient_method: "local_quadratic_fit"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "slope"}}
+      output.aspect:
+        concept: "terrain_aspect"
+        original_label: "Aspect"
+        representation: "raster"
+        unit: "degree"
+        angle_origin: "west"
+        rotation_direction: "clockwise on northern arc; negative on southern arc"
+        value_range: [-180, 180]
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "aspect"}}
+      output.profc:
+        concept: "terrain_profile_curvature"
+        original_label: "Profile curvature"
+        representation: "raster"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "profc"}}
+      output.planc:
+        concept: "terrain_plan_curvature"
+        original_label: "Plan curvature"
+        representation: "raster"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "planc"}}
+      output.longc:
+        concept: "terrain_longitudinal_curvature"
+        original_label: "Longitudinal curvature"
+        representation: "raster"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "longc"}}
+      output.crosc:
+        concept: "terrain_cross_sectional_curvature"
+        original_label: "Cross-sectional curvature"
+        representation: "raster"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "crosc"}}
+      output.maxic:
+        concept: "terrain_principal_curvature"
+        original_label: "Maximum curvature"
+        representation: "raster"
+        extremum: "maximum"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "maxic"}}
+      output.minic:
+        concept: "terrain_principal_curvature"
+        original_label: "Minimum curvature"
+        representation: "raster"
+        extremum: "minimum"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "minic"}}
+      output.feature:
+        concept: "terrain_landform_classes"
+        original_label: "Morphometric features"
+        representation: "raster"
+        classification_scheme: "Wood 1996"
+        port: "output"
+        evidence: "r_param_scale_doc"
+        variants:
+          - {when: {method: "feature"}}
+    parameters:
+      method: {default: "elev", effect: "Selects which semantic output is produced through the single output port.", evidence: "r_param_scale_doc"}
+      size: {default: 3, effect: "Odd neighborhood width used in the local fit.", evidence: "r_param_scale_doc"}
+      slope_tolerance: {default: 1, unit: "degree", effect: "Flatness tolerance for feature classification.", evidence: "r_param_scale_doc"}
+      curvature_tolerance: {default: 0.0001, effect: "Planarity tolerance for feature classification.", evidence: "r_param_scale_doc"}
+      exponent: {default: 0, effect: "Distance weighting in the surface fit.", evidence: "r_param_scale_doc"}
+
+  grass_8_5_geomorphon:
+    name: "Geomorphon landform classification"
+    provider: "GRASS GIS"
+    documented_command: "r.geomorphon"
+    documented_version: '8.5'
+    evidence: ["r_geomorphon_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.geomorphon", documented_version: '8.5', status: documented}]
+    applicability: "Point profiling with coordinates is mutually exclusive with raster outputs."
+    inputs:
+      elevation: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "r_geomorphon_doc"}
+      coordinates: {concept: "terrain_observer_location", original_label: "Profile center", representation: "coordinate", required: false, evidence: "r_geomorphon_doc"}
+    outputs:
+      forms: {concept: "terrain_landform_classes", original_label: "Geomorphic forms", representation: "raster", required: false, classification_scheme: "10 geomorphon landforms", evidence: "r_geomorphon_doc"}
+      ternary: {concept: "geomorphon_pattern", original_label: "ternary", representation: "raster", required: false, metric: "ternary", evidence: "r_geomorphon_doc"}
+      positive: {concept: "geomorphon_pattern", original_label: "positive", representation: "raster", required: false, metric: "positive", evidence: "r_geomorphon_doc"}
+      negative: {concept: "geomorphon_pattern", original_label: "negative", representation: "raster", required: false, metric: "negative", evidence: "r_geomorphon_doc"}
+      intensity: {concept: "geomorphon_pattern", original_label: "intensity", representation: "raster", required: false, metric: "intensity", evidence: "r_geomorphon_doc"}
+      exposition: {concept: "geomorphon_pattern", original_label: "exposition", representation: "raster", required: false, metric: "exposition", evidence: "r_geomorphon_doc"}
+      range: {concept: "geomorphon_pattern", original_label: "range", representation: "raster", required: false, metric: "range", evidence: "r_geomorphon_doc"}
+      variance: {concept: "geomorphon_pattern", original_label: "variance", representation: "raster", required: false, metric: "variance", evidence: "r_geomorphon_doc"}
+      elongation: {concept: "geomorphon_pattern", original_label: "elongation", representation: "raster", required: false, metric: "elongation", evidence: "r_geomorphon_doc"}
+      azimuth: {concept: "geomorphon_pattern", original_label: "azimuth", representation: "raster", required: false, metric: "azimuth", evidence: "r_geomorphon_doc"}
+      extend: {concept: "geomorphon_pattern", original_label: "extend", representation: "raster", required: false, metric: "extend", evidence: "r_geomorphon_doc"}
+      width: {concept: "geomorphon_pattern", original_label: "width", representation: "raster", required: false, metric: "width", evidence: "r_geomorphon_doc"}
+      profiledata: {concept: "geomorphon_profile", original_label: "Profile output", representation: "file", required: false, mode: "point_profile", evidence: "r_geomorphon_doc"}
+    parameters:
+      search: {default: 3, effect: "Outer search radius.", evidence: "r_geomorphon_doc"}
+      skip: {default: 0, effect: "Inner search radius.", evidence: "r_geomorphon_doc"}
+      flat: {default: 1, unit: "degree", effect: "Threshold for classifying a direction as flat.", evidence: "r_geomorphon_doc"}
+      comparison: {default: "anglev1", effect: "Selects zenith and nadir comparison method.", evidence: "r_geomorphon_doc"}
+
+  grass_8_5_relief:
+    name: "Shaded relief"
+    provider: "GRASS GIS"
+    documented_command: "r.relief"
+    documented_version: '8.5'
+    evidence: ["r_relief_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.relief", documented_version: '8.5', status: documented}]
+    inputs:
+      input: {concept: "terrain_elevation", original_label: "Input elevation raster", representation: "raster", required: true, evidence: "r_relief_doc"}
+    outputs:
+      output: {concept: "terrain_hillshade", original_label: "Shaded relief", representation: "raster", illumination_model: "single_direction", evidence: "r_relief_doc"}
+    parameters:
+      altitude: {default: 30, unit: "degree", effect: "Sun elevation.", evidence: "r_relief_doc"}
+      azimuth: {default: 270, unit: "degree", effect: "Sun azimuth.", evidence: "r_relief_doc"}
+      zscale: {default: 1, effect: "Vertical exaggeration.", evidence: "r_relief_doc"}
+      scale: {default: 1, effect: "Adjusts elevation and horizontal unit relationship.", evidence: "r_relief_doc"}
+
+  grass_8_5_viewshed:
+    name: "Viewshed"
+    provider: "GRASS GIS"
+    documented_command: "r.viewshed"
+    documented_version: '8.5'
+    evidence: ["r_viewshed_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.viewshed", documented_version: '8.5', status: documented}]
+    inputs:
+      input: {concept: "terrain_elevation", original_label: "Input elevation raster", representation: "raster", required: true, evidence: "r_viewshed_doc"}
+      coordinates: {concept: "terrain_observer_location", original_label: "Observer location", representation: "coordinate", required: true, evidence: "r_viewshed_doc"}
+    outputs:
+      output:
+        concept: "terrain_viewshed"
+        original_label: "Visibility raster"
+        representation: "raster"
+        evidence: "r_viewshed_doc"
+        variants:
+          - {when: {flags: "default"}, cell_encoding: "vertical angle for visible cells; null for invisible"}
+          - {when: {flags: "b"}, cell_encoding: "binary visibility"}
+          - {when: {flags: "e"}, cell_encoding: "elevation difference for visible cells"}
+    parameters:
+      observer_elevation: {default: 1.75, effect: "Observer height above ground.", evidence: "r_viewshed_doc"}
+      target_elevation: {default: 0, effect: "Target height above ground.", evidence: "r_viewshed_doc"}
+      max_distance: {default: -1, effect: "Maximum distance, with -1 representing no limit.", evidence: "r_viewshed_doc"}
+      refraction_coeff: {default: 0.14286, effect: "Refraction coefficient used with flag -r.", evidence: "r_viewshed_doc"}
+
+  grass_8_5_horizon:
+    name: "Terrain horizon height"
+    provider: "GRASS GIS"
+    documented_command: "r.horizon"
+    documented_version: '8.5'
+    evidence: ["r_horizon_doc"]
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.horizon", documented_version: '8.5', status: documented}]
+    applicability: "Choose raster or point mode and record direction convention."
+    inputs:
+      elevation: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "r_horizon_doc"}
+      coordinates: {concept: "terrain_observer_location", original_label: "Point coordinates", representation: "coordinate", required: false, evidence: "r_horizon_doc"}
+    outputs:
+      output: {concept: "terrain_horizon_height", original_label: "Directional horizon height rasters", representation: "raster", required: false, unit: "radian", mode: "raster", evidence: "r_horizon_doc"}
+      file: {concept: "terrain_horizon_height", original_label: "Horizon angle series", representation: "table", unit: "radian", mode: "point", required: false, evidence: "r_horizon_doc"}
+    parameters:
+      direction: {unit: "degree", effect: "Azimuth for raster horizon calculation, east zero and counterclockwise.", evidence: "r_horizon_doc"}
+      step: {unit: "degree", effect: "Azimuth step for multiple directions.", evidence: "r_horizon_doc"}
+      maxdistance: {effect: "Limits horizon search distance.", evidence: "r_horizon_doc"}
+
+  grass_8_5_watershed:
+    name: "Watershed, accumulation and drainage"
+    provider: "GRASS GIS"
+    documented_command: "r.watershed"
+    documented_version: '8.5'
+    evidence: ["r_watershed_doc"]
+    algorithm_uses:
+      - {algorithm_id: mfd, stage: flow_accumulation, role: internal, mode: multiple_flow, when: {'-s': false}, default: true, output_ports: [accumulation], evidence: r_watershed_doc}
+      - {algorithm_id: d8, stage: flow_accumulation, role: internal, mode: single_flow, when: {'-s': true}, output_ports: [accumulation], evidence: r_watershed_doc}
+      - algorithm_id: a_t_least_cost
+        stage: drainage_routing
+        role: internal
+        output_ports: [accumulation, drainage, basin, stream, half_basin]
+        evidence: watershed_low_slope
+        applicability:
+          - kind: comparative_evidence
+            context_dimensions: [local_slope, dem_surface_bias]
+            check: Identify low slopes and possible canopy bias in the DEM if comparing these implementations.
+            effect: The GRASS manual reports advantages over r.terraflow under the conditions described in its comparison.
+            compared_with: r.terraflow
+            evidence: watershed_low_slope
+    qgis_processing: {status: not_registered_locally, version: '4.0.3'}
+    execution_entries: [{environment: grass, command: "r.watershed", documented_version: '8.5', status: documented}]
+    inputs:
+      elevation: {concept: "terrain_elevation", original_label: "Elevation raster", representation: "raster", required: true, evidence: "r_watershed_doc"}
+      depression: {concept: "real_depressions", original_label: "Real depressions", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      flow: {concept: "terrain_flow_weights", original_label: "Overland flow per cell", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      disturbed_land: {concept: "terrain_disturbed_land", original_label: "Disturbed land", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      blocking: {concept: "terrain_blocking_cells", original_label: "Blocking cells", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      retention: {concept: "terrain_flow_retention", original_label: "Retention", representation: "raster", required: false, evidence: "r_watershed_doc"}
+    outputs:
+      accumulation: {concept: "flow_accumulation", original_label: "Flow accumulation", representation: "raster", required: false, accumulation_measure: "upstream contributing cells or supplied flow weights", edge_handling: "negative values can indicate likely underestimation unless flag -a", evidence: "r_watershed_doc"}
+      drainage: {concept: "terrain_flow_direction", original_label: "Drainage direction", representation: "raster", required: false, encoding: "grass_r_watershed_direction_codes", evidence: "r_watershed_doc"}
+      basin: {concept: "terrain_drainage_basins", original_label: "Basins", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      stream: {concept: "terrain_channel_cells", original_label: "Streams", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      half_basin: {concept: "terrain_half_basins", original_label: "Half basins", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      tci: {concept: "terrain_wetness_index", original_label: "Topographic convergence index", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      spi: {concept: "terrain_stream_power_index", original_label: "Stream power index", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      length_slope: {concept: "terrain_ls_factor", original_label: "Length-slope factor", representation: "raster", required: false, evidence: "r_watershed_doc"}
+      slope_steepness: {concept: "terrain_s_factor", original_label: "Slope steepness factor", representation: "raster", required: false, evidence: "r_watershed_doc"}
+    parameters:
+      threshold: {effect: "Minimum size of exterior basins; required for basin and stream delineation.", evidence: "r_watershed_doc"}
+      convergence: {default: 5, effect: "Controls convergence for multiple flow routing.", evidence: "r_watershed_doc"}
+      max_slope_length: {effect: "Limits slope length used in the erosion factor.", evidence: "r_watershed_doc"}
+      flags: {effect: "Flag -s selects single-flow direction instead of default multiple-flow direction.", evidence: "r_watershed_doc"}
+
